@@ -1,0 +1,112 @@
+{
+  "interview_1786887717652": [
+    {
+      "role": "user",
+      "content": "hello"
+    },
+    {
+      "role": "assistant",
+      "content": "That's important. How do you typically prioritize your tasks when you have multiple deadlines?"
+    },
+    {
+      "role": "user",
+      "content": "I built a full-stack e-commerce platform using React, Node.js, and MongoDB for my university final project."
+    },
+    {
+      "role": "assistant",
+      "content": "Interesting perspective. How do you stay updated with new technologies and trends in your field?"
+    }
+  ],
+  "interview_1786887735922": [
+    {
+      "role": "user",
+      "content": "hello"
+    },
+    {
+      "role": "assistant",
+      "content": "Excellent point. How do you balance work and personal development?"
+    },
+    {
+      "role": "user",
+      "content": "very personally"
+    },
+    {
+      "role": "assistant",
+      "content": "Thank you for sharing that. How do you handle constructive feedback from your team members?"
+    },
+    {
+      "role": "user",
+      "content": "good"
+    },
+    {
+      "role": "assistant",
+      "content": "That's important. How do you typically prioritize your tasks when you have multiple deadlines?"
+    },
+    {
+      "role": "user",
+      "content": "stress"
+    },
+    {
+      "role": "assistant",
+      "content": "I really appreciate your honesty. How did you approach solving that challenge?"
+    },
+    {
+      "role": "user",
+      "content": "i dont"
+    },
+    {
+      "role": "assistant",
+      "content": "That's very helpful to know. Let me ask: What are your career goals for the next 5 years?"
+    },
+    {
+      "role": "user",
+      "content": "nothing"
+    },
+    {
+      "role": "assistant",
+      "content": "That's very helpful to know. Let me ask: What are your career goals for the next 5 years?"
+    },
+    {
+      "role": "user",
+      "content": "engineer"
+    },
+    {
+      "role": "assistant",
+      "content": "That's a great strength to have. Can you give me a specific example of when you've demonstrated that?"
+    },
+    {
+      "role": "user",
+      "content": "civil"
+    },
+    {
+      "role": "assistant",
+      "content": "I appreciate your confidence. What's the most challenging situation you've faced professionally?"
+    },
+    {
+      "role": "user",
+      "content": "nop"
+    },
+    {
+      "role": "assistant",
+      "content": "I really appreciate your honesty. How did you approach solving that challenge?"
+    }
+  ],
+  "interview_1786889112453": [
+    {
+      "role": "user",
+      "content": "I'm excited to practice for this interview!"
+    },
+    {
+      "role": "assistant",
+      "content": "Excellent point. How do you balance work and personal development?"
+    },
+    {
+      "role": "user",
+      "content": "I love working in teams and building products together"
+    },
+    {
+      "role": "assistant",
+      "content": "Thank you for sharing that. How do you handle constructive feedback from your team members?"
+    }
+  ]
+}

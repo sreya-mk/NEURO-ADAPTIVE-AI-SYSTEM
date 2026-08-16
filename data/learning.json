@@ -1,5 +1,52 @@
 {
   "resources": [
-    { "id": 1, "title": "Workplace Communication Basics", "url": "./learning.html", "description": "Learn how to write clear, concise emails and handle common workplace interactions." }
+    {
+      "id": 1,
+      "title": "Workplace Communication Basics",
+      "url": "https://www.coursera.org/search?query=workplace%20communication",
+      "description": "Learn how to write clear, concise emails and handle common workplace interactions.",
+      "platform": "Coursera",
+      "duration": "4 weeks"
+    },
+    {
+      "id": 2,
+      "title": "Task Prioritization & Execution",
+      "url": "https://www.udemy.com/courses/search/?q=workplace+communication",
+      "description": "Strategies to break down large tasks into manageable steps and manage your time effectively.",
+      "platform": "Udemy",
+      "duration": "3 hours"
+    },
+    {
+      "id": 3,
+      "title": "Handling Constructive Feedback",
+      "url": "https://www.linkedin.com/learning/search?keywords=constructive%20feedback",
+      "description": "Understand how to receive feedback positively and use it to improve your performance.",
+      "platform": "LinkedIn Learning",
+      "duration": "1.5 hours"
+    },
+    {
+      "id": 4,
+      "title": "Advanced Professional Behavior",
+      "url": "https://www.coursera.org/search?query=professional%20behavior",
+      "description": "Master advanced professional scenarios and workplace dynamics.",
+      "platform": "Coursera",
+      "duration": "6 weeks"
+    },
+    {
+      "id": 5,
+      "title": "Professional Communication Skills",
+      "url": "https://www.edx.org/search?search_query=professional+communication",
+      "description": "Improve your verbal, written, and non-verbal communication in professional settings.",
+      "platform": "edX",
+      "duration": "4 weeks"
+    },
+    {
+      "id": 6,
+      "title": "Leadership Fundamentals",
+      "url": "https://www.skillshare.com/en/search?query=leadership",
+      "description": "Learn essential leadership skills to advance your career.",
+      "platform": "Skillshare",
+      "duration": "2 hours"
+    }
   ]
 }
