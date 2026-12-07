@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroAdaptAI - Login / Register</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .auth-container {
+            max-width: 440px;
+            margin: 50px auto;
+            background: var(--card-bg, #ffffff);
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+            border: 1px solid var(--border-color, #e2e8f0);
+        }
+        .auth-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .auth-header h2 {
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+        }
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .form-group label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-color, #334155);
+        }
+        .form-group input {
+            padding: 12px 14px;
+            border: 1px solid var(--border-color, #cbd5e1);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus {
+            border-color: var(--primary-color, #176b5b);
+            outline: none;
+        }
+        .btn-submit {
+            background-color: var(--primary-color, #176b5b);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.05rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(23, 107, 91, 0.2);
+        }
+        .auth-switch {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 0.92rem;
+            color: var(--text-muted);
+        }
+        .auth-switch a {
+            color: var(--primary-color, #176b5b);
+            cursor: pointer;
+            text-decoration: underline;
+            font-weight: 600;
+        }
+        .error-message {
+            color: #dc2626;
+            background: #fef2f2;
+            padding: 10px 14px;
+            border-radius: 6px;
+            border: 1px solid #fecaca;
+            font-size: 0.88rem;
+            text-align: center;
+            display: none;
+        }
+    </style>
+</head>
+<body class="animate-fade-in">
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <a href="index.html" style="color: inherit; text-decoration: none;">
+                    <i class="fas fa-brain"></i> NeuroAdapt<span>AI</span>
+                </a>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="puzzle.html">Puzzles</a></li>
+                <li><a href="portfolio.html">Portfolio</a></li>
+                <li><a href="profile.html">Profiling</a></li>
+                <li><a href="learning.html">Learning</a></li>
+                <li><a href="interview.html">Interviews</a></li>
+                <li><a href="auth.html" class="active" id="nav-auth">Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content container">
+        <div class="auth-container">
+            <!-- Login Form -->
+            <div id="login-form-container">
+                <div class="auth-header">
+                    <h2><i class="fas fa-sign-in-alt" style="color: var(--primary-color);"></i> Welcome Back</h2>
+                    <p style="color: var(--text-muted);">Log in to access your portfolio & puzzles</p>
+                </div>
+                <form id="login-form" class="auth-form">
+                    <div class="error-message" id="login-error"></div>
+                    <div class="form-group">
+                        <label for="login-email">Email Address</label>
+                        <input type="email" id="login-email" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-submit">Sign In</button>
+                    
+                    <div style="margin-top: 10px; padding: 12px; background: #f8fafc; border: 1px dashed var(--border-color, #cbd5e1); border-radius: 8px; text-align: center;">
+                        <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px;"><strong>Demo Account:</strong></div>
+                        <div style="font-size: 0.85rem; font-family: monospace; color: var(--primary-color);">alex.morgan@example.com</div>
+                        <div style="font-size: 0.85rem; font-family: monospace; color: var(--text-muted); margin-bottom: 8px;">Password123!</div>
+                        <button type="button" class="btn btn-secondary" style="padding: 6px 14px; font-size: 0.85rem; width: 100%;" onclick="fillDemoAccount()">
+                            <i class="fas fa-magic"></i> Auto-Fill Demo Credentials
+                        </button>
+                    </div>
+                </form>
+                <div class="auth-switch">
+                    Don't have an account? <a onclick="toggleAuth('register')">Register here</a>
+                </div>
+            </div>
+
+            <!-- Register Form -->
+            <div id="register-form-container" style="display: none;">
+                <div class="auth-header">
+                    <h2><i class="fas fa-user-plus" style="color: var(--primary-color);"></i> Create Account</h2>
+                    <p style="color: var(--text-muted);">Join NeuroAdaptAI platform</p>
+                </div>
+                <form id="register-form" class="auth-form">
+                    <div class="error-message" id="register-error"></div>
+                    <div class="form-group">
+                        <label for="register-name">Full Name</label>
+                        <input type="text" id="register-name" placeholder="Alex Morgan" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-email">Email Address</label>
+                        <input type="email" id="register-email" placeholder="alex@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">Password (min 8 chars)</label>
+                        <input type="password" id="register-password" placeholder="••••••••" minlength="8" required>
+                    </div>
+                    <button type="submit" class="btn btn-submit">Create My Account</button>
+                </form>
+                <div class="auth-switch">
+                    Already have an account? <a onclick="toggleAuth('login')">Log in here</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/main.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        function toggleAuth(type) {
+            if (type === 'register') {
+                document.getElementById('login-form-container').style.display = 'none';
+                document.getElementById('register-form-container').style.display = 'block';
+            } else {
+                document.getElementById('login-form-container').style.display = 'block';
+                document.getElementById('register-form-container').style.display = 'none';
+            }
+        }
+
+        function fillDemoAccount() {
+            document.getElementById('login-email').value = 'alex.morgan@example.com';
+            document.getElementById('login-password').value = 'Password123!';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroAdaptAI - User Portfolio</title>
+    <meta name="description" content="Personal portfolio for projects, skills, and saved practice activity.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .portfolio-hero {
+            background: linear-gradient(115deg, #15594d 0%, #247561 68%, #a85f43 100%);
+            color: #ffffff;
+            border-radius: 16px;
+            padding: 40px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 25px;
+            box-shadow: 0 10px 30px rgba(23, 68, 56, 0.18);
+        }
+        .profile-main-info {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+        .avatar-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            border: 4px solid rgba(255,255,255,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .profile-text h1 {
+            color: #ffffff;
+            margin: 0 0 6px 0;
+            font-size: 2rem;
+        }
+        .profile-text p {
+            color: rgba(255,255,255,0.9);
+            margin: 0 0 10px 0;
+            font-size: 1.1rem;
+        }
+        .meta-tags {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.85);
+        }
+        .meta-tags span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .portfolio-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .btn-white {
+            background: #ffffff;
+            color: #176b5b;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-white:hover {
+            background: #f1f5f9;
+            transform: translateY(-2px);
+        }
+
+        /* Portfolio sections */
+        .project-card {
+            background: var(--card-bg, #ffffff);
+            border-radius: 8px;
+            padding: 22px;
+            border: 1px solid var(--border-color, #e2e8f0);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .project-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            border-color: #cbd5e1;
+        }
+
+        .skill-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: #eaf3ed;
+            color: #176b5b;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: #fef3c7;
+            color: #92400e;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        /* Modal styling */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        .modal-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 550px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .community-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color, #e2e8f0);
+            background: #f8fafc;
+            margin-bottom: 12px;
+            transition: background 0.2s;
+        }
+        .community-card:hover {
+            background: #f1f5f9;
+        }
+    </style>
+</head>
+<body class="animate-fade-in">
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <a href="index.html" style="color: inherit; text-decoration: none;">
+                    <i class="fas fa-brain"></i> NeuroAdapt<span>AI</span>
+                </a>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="puzzle.html">Puzzles</a></li>
+                <li><a href="portfolio.html" class="active">Portfolio</a></li>
+                <li><a href="learning.html">Learning</a></li>
+                <li><a href="interview.html">Interviews</a></li>
+                <li><a href="auth.html" id="nav-auth">Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content container">
+        <!-- Hero Header -->
+        <div class="portfolio-hero">
+            <div class="profile-main-info">
+                <div class="avatar-circle">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="profile-text">
+                    <h1 id="user-name">Loading Profile...</h1>
+                    <p id="user-headline">NeuroAdaptAI Member & Learner</p>
+                    <div class="meta-tags">
+                        <span id="user-email"><i class="fas fa-envelope"></i> user@example.com</span>
+                        <span id="user-location"><i class="fas fa-map-marker-alt"></i> Remote</span>
+                        <span id="user-joined"><i class="fas fa-calendar-alt"></i> Member since 2026</span>
+                    </div>
+                </div>
+            </div>
+            <div class="portfolio-actions">
+                <button id="edit-profile-btn" class="btn-white" onclick="openEditProfileModal()">
+                    <i class="fas fa-edit"></i> Edit Portfolio
+                </button>
+                <a href="puzzle.html" class="btn" style="background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.6);">
+                    <i class="fas fa-puzzle-piece"></i> Take Puzzle Test
+                </a>
+            </div>
+        </div>
+
+        <div class="grid-3" style="grid-template-columns: 2fr 1fr; gap: 25px;">
+            <!-- Left Column: About, Projects & Skills -->
+            <div style="display: flex; flex-direction: column; gap: 25px;">
+                <!-- About Section -->
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <h2><i class="fas fa-user-circle" style="color: var(--primary-color);"></i> About Me</h2>
+                    </div>
+                    <p id="user-about" style="line-height: 1.6; color: var(--text-color); margin: 0;">
+                        Focused on continuous learning and developing practical workplace skills.
+                    </p>
+                </div>
+
+                <!-- Projects Section -->
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+                        <h2><i class="fas fa-laptop-code" style="color: var(--primary-color);"></i> Projects & Work Portfolio</h2>
+                        <button id="add-project-btn" class="btn btn-secondary" style="padding: 6px 14px; font-size: 0.88rem;" onclick="openAddProjectModal()">
+                            <i class="fas fa-plus"></i> Add Project
+                        </button>
+                    </div>
+                    <div id="projects-container" class="grid-2" style="gap: 15px;">
+                        <!-- Projects injected here -->
+                    </div>
+                </div>
+
+                <!-- Puzzle & Cognitive Assessment History -->
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h2><i class="fas fa-history" style="color: var(--primary-color);"></i> Puzzle Practice Activity</h2>
+                        <a href="puzzle.html" class="btn btn-primary" style="padding: 6px 12px; font-size: 0.85rem;">Practice puzzles</a>
+                    </div>
+                    <div id="puzzle-history-container">
+                        <p style="color: var(--text-muted);">Loading recent puzzle records...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Cognitive Radar, Skills & Community -->
+            <div style="display: flex; flex-direction: column; gap: 25px;">
+                <!-- Cognitive Radar Chart Card -->
+                <div class="card">
+                    <h3 style="margin-bottom: 8px;"><i class="fas fa-brain" style="color: var(--primary-color);"></i> Practice Profile</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">Starting indicators adjust as puzzle practice is recorded. Not a clinical or employment measure.</p>
+                    <div style="position: relative; height: 260px; margin-bottom: 15px;">
+                        <canvas id="portfolioRadarChart"></canvas>
+                    </div>
+                    <div id="cognitive-summary" style="font-size: 0.88rem; line-height: 1.5; color: var(--text-color);">
+                        <!-- Insights generated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Skills & Competencies -->
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <h3><i class="fas fa-tools" style="color: var(--primary-color);"></i> Skills</h3>
+                        <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.8rem;" onclick="openEditSkillsModal()">
+                            <i class="fas fa-plus"></i> Edit
+                        </button>
+                    </div>
+                    <div id="skills-container" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px;">
+                        <!-- Skill tags -->
+                    </div>
+
+                    <h4 style="margin-top: 15px; margin-bottom: 10px;"><i class="fas fa-medal" style="color: #f59e0b;"></i> Badges & Honors</h4>
+                    <div id="badges-container" style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        <!-- Badges -->
+                    </div>
+                </div>
+
+                <!-- Community Members Directory -->
+                <div class="card">
+                    <h3 style="margin-bottom: 12px;"><i class="fas fa-users" style="color: var(--primary-color);"></i> Platform Members</h3>
+                    <div id="community-container" style="max-height: 300px; overflow-y: auto;">
+                        <p style="color: var(--text-muted); font-size: 0.85rem;">Loading members...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Edit Profile Modal -->
+    <div id="edit-profile-modal" class="modal-overlay">
+        <div class="modal-card">
+            <h2 style="margin-bottom: 15px;">Edit Profile & Portfolio</h2>
+            <form id="edit-profile-form" style="display: flex; flex-direction: column; gap: 14px;">
+                <div class="form-group">
+                    <label>Headline</label>
+                    <input type="text" id="edit-headline" placeholder="e.g. Software Engineer / Neurodivergent Advocate" required style="padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" id="edit-location" placeholder="e.g. San Francisco, CA or Remote" style="padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                </div>
+                <div class="form-group">
+                    <label>About Me</label>
+                    <textarea id="edit-about" rows="4" placeholder="Tell others about your background, goals, and passions..." style="padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: inherit;"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>GitHub Profile / Portfolio Link</label>
+                    <input type="url" id="edit-github" placeholder="https://github.com/yourname" style="padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                </div>
+                <div class="form-group">
+                    <label>LinkedIn Link</label>
+                    <input type="url" id="edit-linkedin" placeholder="https://linkedin.com/in/yourname" style="padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModals()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Project Modal -->
+    <div id="add-project-modal" class="modal-overlay">
+        <div class="modal-card">
+            <h2 style="margin-bottom: 15px;">Add New Project</h2>
+            <form id="add-project-form" style="display: flex; flex-direction: column; gap: 14px;">
+                <div class="form-group">
+                    <label>Project Title</label>
+                    <input type="text" id="proj-title" placeholder="e.g. Cognitive Memory Tracker" required style="padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="proj-desc" rows="3" placeholder="Explain the problem solved and technologies used..." required style="padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: inherit;"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Tags / Tech Stack (comma separated)</label>
+                    <input type="text" id="proj-tags" placeholder="e.g. JavaScript, AI, Chart.js" style="padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                </div>
+                <div class="form-group">
+                    <label>Project / Demo URL</label>
+                    <input type="url" id="proj-url" placeholder="https://example.com" style="padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModals()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Project</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Skills Modal -->
+    <div id="edit-skills-modal" class="modal-overlay">
+        <div class="modal-card">
+            <h2 style="margin-bottom: 15px;">Edit Skills</h2>
+            <form id="edit-skills-form" style="display: flex; flex-direction: column; gap: 14px;">
+                <div class="form-group">
+                    <label>Enter Skills (comma separated)</label>
+                    <input type="text" id="edit-skills-input" placeholder="e.g. Problem Solving, JavaScript, Communication, Time Management" required style="padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModals()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Skills</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/portfolio.js"></script>
+</body>
+</html>

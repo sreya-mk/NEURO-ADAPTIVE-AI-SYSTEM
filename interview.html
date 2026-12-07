@@ -10,10 +10,12 @@
         .interview-container { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
         .video-box { background: #000; border-radius: var(--border-radius); aspect-ratio: 16/9; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; color: white; }
         .ai-avatar { width: 120px; height: 120px; border-radius: 50%; background: var(--primary-color); display: flex; align-items: center; justify-content: center; font-size: 3rem; animation: pulse 2s infinite; }
+        .ai-avatar.speaking { animation-duration: 0.8s; }
+        .ai-avatar.listening { box-shadow: 0 0 0 8px rgba(80, 227, 194, 0.28); }
         @keyframes pulse {
-            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(74, 144, 226, 0.7); }
-            70% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(74, 144, 226, 0); }
-            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(74, 144, 226, 0); }
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(23, 107, 91, 0.55); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(23, 107, 91, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(23, 107, 91, 0); }
         }
         .controls { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 15px; background: rgba(0,0,0,0.6); padding: 10px 20px; border-radius: 30px; }
         .control-btn { width: 45px; height: 45px; border-radius: 50%; border: none; background: white; color: #333; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: var(--transition); }
@@ -30,7 +32,7 @@
         .chat-header { padding: 15px 20px; border-bottom: 1px solid var(--border-color); font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
         .chat-messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
         .msg { padding: 12px 16px; border-radius: 12px; max-width: 85%; font-size: 0.95rem; }
-        .msg.ai { background: rgba(74, 144, 226, 0.1); align-self: flex-start; border-bottom-left-radius: 4px; }
+        .msg.ai { background: var(--primary-light); align-self: flex-start; border-bottom-left-radius: 4px; }
         .msg.user { background: var(--primary-color); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
         
         .feedback-panel { background: rgba(80, 227, 194, 0.1); border-left: 4px solid var(--secondary-color); padding: 15px; border-radius: 0 var(--border-radius) var(--border-radius) 0; margin-top: 24px; }
@@ -50,7 +52,7 @@
         .history-panel { margin-top: 20px; padding: 18px; background: var(--card-bg); border-radius: var(--border-radius); border: 1px solid var(--border-color); }
         .history-panel h4 { margin-bottom: 12px; }
         #historyList { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-        #historyList li { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: rgba(74, 144, 226, 0.06); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 10px; }
+        #historyList li { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 10px; }
         #historyList button { border: none; background: var(--primary-color); color: white; border-radius: 8px; padding: 6px 10px; cursor: pointer; }
 
         @media (max-width: 768px) {
@@ -67,9 +69,12 @@
             <ul class="nav-links">
                 <li><a href="index.html">Home</a></li>
                 <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="puzzle.html">Puzzles</a></li>
+                <li><a href="portfolio.html">Portfolio</a></li>
                 <li><a href="profile.html">Profiling</a></li>
                 <li><a href="learning.html">Learning</a></li>
                 <li><a href="interview.html" class="active">Interviews</a></li>
+                <li><a href="auth.html" id="nav-auth">Login</a></li>
             </ul>
         </div>
     </nav>
@@ -79,6 +84,7 @@
             <div>
                 <h1>AI Mock Interview Simulation</h1>
                 <p>A low-stress, adaptive environment to practice your communication skills. Take your time, and pause whenever you need.</p>
+                <p class="scope-note">Choose any role that interests you. These are practice scenarios, not judgments about fit or neurotype. Scores use a practice rubric, not a hiring assessment.</p>
             </div>
         </div>
 
@@ -91,6 +97,13 @@
                     <option value="data-analyst">Data Analyst</option>
                     <option value="ux-designer">UX Designer</option>
                     <option value="customer-success">Customer Success</option>
+                    <option value="teacher">Teacher / Educator</option>
+                    <option value="tutor">Tutor / Learning Support</option>
+                    <option value="librarian">Library Assistant</option>
+                    <option value="admin-coordinator">Administrative Coordinator</option>
+                    <option value="writer-editor">Writer / Editor</option>
+                    <option value="research-assistant">Research Assistant</option>
+                    <option value="qa-tester">Quality Assurance Tester</option>
                 </select>
             </div>
             <div class="toolbar-group timer-box">
@@ -111,7 +124,9 @@
                     </div>
                     <video id="userVideo" style="display: none;"></video>
                     <div class="controls">
-                        <button id="micBtn" class="control-btn" title="Toggle Microphone" data-state="off"><i class="fas fa-microphone"></i></button>
+                        <button id="micBtn" class="control-btn" title="Start speaking" aria-label="Start speaking" data-state="off"><i class="fas fa-microphone"></i></button>
+                        <button id="voiceBtn" class="control-btn active" title="Mute AI voice" aria-label="Mute AI voice" aria-pressed="true"><i class="fas fa-volume-high"></i></button>
+                        <button id="replayVoiceBtn" class="control-btn" title="Replay the latest AI prompt" aria-label="Replay the latest AI prompt"><i class="fas fa-rotate-right"></i></button>
                         <button id="cameraBtn" class="control-btn" title="Toggle Camera" data-state="off"><i class="fas fa-video"></i></button>
                         <button id="pauseBtn" class="control-btn" title="Pause Session" style="color: var(--warning);"><i class="fas fa-pause"></i></button>
                         <button id="endBtn" class="control-btn end" title="End Interview"><i class="fas fa-phone-slash"></i></button>
@@ -119,7 +134,7 @@
                 </div>
 
                 <div id="answerFeedbackPanel" class="feedback-panel">
-                    <h4><i class="fas fa-lightbulb"></i> AI Interview Feedback</h4>
+                    <h4><i class="fas fa-lightbulb"></i> Practice Feedback</h4>
                     <div class="feedback-score">
                         <strong id="scoreValue">0</strong>
                         <span>/ 100</span>
@@ -137,6 +152,7 @@
                     <span>Live Transcript</span>
                     <i class="fas fa-closed-captioning" style="color: var(--primary-color);"></i>
                 </div>
+                <div id="interviewStatus" role="status" aria-live="polite" style="padding: 8px 20px; color: var(--text-muted); font-size: 0.85rem; border-bottom: 1px solid var(--border-color);">AI voice is on. Select the microphone to answer aloud.</div>
                 <div class="chat-messages" id="chatMessages">
                     <div class="msg ai">Hello! Welcome to your practice interview. I am your AI assistant. How are you feeling today?</div>
                 </div>
@@ -154,5 +170,6 @@
     </main>
 
     <script src="js/main.js"></script>
+    <script src="js/auth.js"></script>
 </body>
 </html>

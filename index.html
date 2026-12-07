@@ -3,77 +3,129 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NeuroAdaptAI - Welcome</title>
-    <meta name="description" content="NeuroAdaptAI: A Real-Time Cognitive Profiling and Neuro-Adaptive AI System for Personalized Skill Training.">
+    <title>NeuroAdaptAI - Home</title>
+    <meta name="description" content="NeuroAdaptAI combines flexible workplace learning, puzzle practice, and interview coaching.">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
+    <style>
+        .home-hero { position: relative; overflow: hidden; margin: 8px 0 32px; padding: 48px; border-radius: 16px; background: linear-gradient(120deg, #123f38, #176b5b 66%, #26836d); color: #fff; }
+        .home-hero::after { position: absolute; top: -90px; right: -40px; width: 330px; height: 330px; border: 1px solid rgba(255,255,255,.16); border-radius: 50%; box-shadow: 0 0 0 38px rgba(255,255,255,.04), 0 0 0 78px rgba(255,255,255,.035); content: ""; pointer-events: none; }
+        .home-hero-content { position: relative; z-index: 1; max-width: 700px; }
+        .home-eyebrow { margin-bottom: 12px; color: #bce7d7; font-size: .82rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+        .home-hero h1 { margin-bottom: 12px; color: #fff; font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.08; }
+        .home-hero p { max-width: 600px; margin-bottom: 24px; color: rgba(255,255,255,.84); font-size: 1.08rem; }
+        .home-hero .btn-primary { background: #fff; color: #145a4b; }
+        .home-hero .btn-primary:hover { background: #eaf5ee; color: #145a4b; }
+        .home-section-heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin: 0 0 18px; }
+        .home-section-heading h2 { margin: 0 0 4px; font-size: 1.45rem; }
+        .home-section-heading p { margin: 0; color: var(--text-muted); }
+        .home-feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+        .home-feature { position: relative; display: flex; min-height: 190px; flex-direction: column; align-items: flex-start; padding: 22px; color: var(--text-main); }
+        .home-feature:hover { transform: translateY(-3px); color: var(--text-main); }
+        .home-feature-top { display: flex; width: 100%; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .home-feature-icon { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 12px; background: var(--primary-light); color: var(--primary-color); font-size: 1.15rem; }
+        .home-feature-number { color: var(--text-muted); font-size: .78rem; font-weight: 700; letter-spacing: .08em; }
+        .home-feature h3 { margin: 0 0 6px; font-size: 1.05rem; }
+        .home-feature p { margin: 0; color: var(--text-muted); font-size: .9rem; }
+        .home-feature-arrow { position: absolute; right: 20px; bottom: 20px; color: var(--primary-color); }
+        .home-bottom-banner { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-top: 24px; padding: 22px 24px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); }
+        .home-bottom-banner h2 { margin: 0 0 4px; font-size: 1.15rem; }
+        .home-bottom-banner p { margin: 0; color: var(--text-muted); }
+        @media (max-width: 800px) { .home-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 560px) { .home-hero { padding: 32px 24px; } .home-feature-grid { grid-template-columns: 1fr; } .home-bottom-banner { align-items: flex-start; flex-direction: column; } }
+    </style>
+    <script>
+        // Redirect to login page first if user is not logged in
+        if (!localStorage.getItem('token')) {
+            window.location.href = 'auth.html';
+        }
+    </script>
 </head>
 <body class="animate-fade-in">
     <nav class="navbar">
         <div class="container">
             <div class="logo">
-                <i class="fas fa-brain"></i> NeuroAdapt<span>AI</span>
+                <a href="index.html" style="color: inherit; text-decoration: none;">
+                    <i class="fas fa-brain"></i> NeuroAdapt<span>AI</span>
+                </a>
             </div>
             <ul class="nav-links">
                 <li><a href="index.html" class="active">Home</a></li>
                 <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="puzzle.html">Puzzles</a></li>
+                <li><a href="portfolio.html">Portfolio</a></li>
                 <li><a href="profile.html">Profiling</a></li>
                 <li><a href="learning.html">Learning</a></li>
                 <li><a href="interview.html">Interviews</a></li>
+                <li><a href="auth.html" id="nav-auth">Login</a></li>
             </ul>
         </div>
     </nav>
 
     <main class="main-content container">
-        <div class="hero-section" style="text-align: center; max-width: 800px; margin: 40px auto;">
-            <h1>Welcome to NeuroAdaptAI</h1>
-            <p style="font-size: 1.2rem; color: var(--text-muted); margin-bottom: 30px;">
-                A Real-Time Cognitive Profiling and Neuro-Adaptive System designed to empower neurodiverse individuals for workplace readiness.
-            </p>
-            <div class="grid-2" style="margin-bottom: 40px;">
-                <a href="profile.html" class="btn btn-primary" style="font-size: 1.1rem; padding: 15px;">
-                    <i class="fas fa-user-check"></i> Start Cognitive Profiling
-                </a>
-                <a href="dashboard.html" class="btn btn-secondary" style="font-size: 1.1rem; padding: 15px;">
-                    <i class="fas fa-chart-line"></i> View My Dashboard
-                </a>
+        <section class="home-hero" aria-labelledby="homeTitle">
+            <div class="home-hero-content">
+                <div class="home-eyebrow">Your personal skills workspace</div>
+                <h1 id="homeTitle">Welcome back<span id="homeUserName"></span>.</h1>
+                <p>Build workplace skills at your pace. Choose a learning path, practice with interactive activities, and keep everything you achieve in one place.</p>
+                <a href="learning.html" class="btn btn-primary"><i class="fas fa-arrow-right"></i> Continue learning</a>
             </div>
-        </div>
+        </section>
 
-        <div class="grid-3">
-            <div class="card">
-                <i class="fas fa-brain" style="font-size: 2.5rem; color: var(--primary-color); margin-bottom: 15px;"></i>
-                <h3>Cognitive Profiling</h3>
-                <p>Analyze response times, learning pace, and interaction styles to build a personalized learning foundation.</p>
+        <section aria-labelledby="homeFeaturesTitle">
+            <div class="home-section-heading">
+                <div>
+                    <h2 id="homeFeaturesTitle">Your workspace</h2>
+                    <p>Pick up where you left off or explore a feature.</p>
+                </div>
             </div>
-            <div class="card">
-                <i class="fas fa-layer-group" style="font-size: 2.5rem; color: var(--secondary-color); margin-bottom: 15px;"></i>
-                <h3>Neuro-Adaptive Engine</h3>
-                <p>Automatic personalization of content, difficulty, and interface based on your unique cognitive profile.</p>
+            <div class="home-feature-grid">
+                <a class="card home-feature" href="profile.html">
+                    <div class="home-feature-top"><span class="home-feature-icon"><i class="fas fa-user-check"></i></span><span class="home-feature-number">01 · GET STARTED</span></div>
+                    <h3>Set up your profile</h3><p>Choose what matters to you and personalize your practice.</p><i class="fas fa-arrow-right home-feature-arrow"></i>
+                </a>
+                <a class="card home-feature" href="learning.html">
+                    <div class="home-feature-top"><span class="home-feature-icon"><i class="fas fa-book-open"></i></span><span class="home-feature-number">02 · LEARN</span></div>
+                    <h3>Learning plan</h3><p>Explore workplace skills with a plan shaped around your goals.</p><i class="fas fa-arrow-right home-feature-arrow"></i>
+                </a>
+                <a class="card home-feature" href="learning.html">
+                    <div class="home-feature-top"><span class="home-feature-icon"><i class="fas fa-briefcase"></i></span><span class="home-feature-number">03 · BUILD SKILLS</span></div>
+                    <h3>Skill training</h3><p>Work through practical topics and track the modules you complete.</p><i class="fas fa-arrow-right home-feature-arrow"></i>
+                </a>
+                <a class="card home-feature" href="puzzle.html">
+                    <div class="home-feature-top"><span class="home-feature-icon"><i class="fas fa-puzzle-piece"></i></span><span class="home-feature-number">04 · PRACTICE</span></div>
+                    <h3>Interactive puzzles</h3><p>Try short activities for pattern, memory, attention, and logic.</p><i class="fas fa-arrow-right home-feature-arrow"></i>
+                </a>
+                <a class="card home-feature" href="interview.html">
+                    <div class="home-feature-top"><span class="home-feature-icon"><i class="fas fa-comments"></i></span><span class="home-feature-number">05 · GET READY</span></div>
+                    <h3>AI mock interviews</h3><p>Practice role-based questions and get feedback on your answers.</p><i class="fas fa-arrow-right home-feature-arrow"></i>
+                </a>
+                <a class="card home-feature" href="portfolio.html">
+                    <div class="home-feature-top"><span class="home-feature-icon"><i class="fas fa-id-card"></i></span><span class="home-feature-number">06 · SHOWCASE</span></div>
+                    <h3>Your portfolio</h3><p>Bring together your projects, skills, and practice activity.</p><i class="fas fa-arrow-right home-feature-arrow"></i>
+                </a>
+                <a class="card home-feature" href="dashboard.html">
+                    <div class="home-feature-top"><span class="home-feature-icon"><i class="fas fa-chart-line"></i></span><span class="home-feature-number">07 · TRACK PROGRESS</span></div>
+                    <h3>Progress dashboard</h3><p>Review learning activity, practice scores, and your progress.</p><i class="fas fa-arrow-right home-feature-arrow"></i>
+                </a>
             </div>
-            <div class="card">
-                <i class="fas fa-briefcase" style="font-size: 2.5rem; color: var(--primary-color); margin-bottom: 15px;"></i>
-                <h3>Skill Training</h3>
-                <p>Step-by-step vocational and communication skill modules for enhanced employability and readiness.</p>
-            </div>
-            <div class="card">
-                <i class="fas fa-comments" style="font-size: 2.5rem; color: var(--secondary-color); margin-bottom: 15px;"></i>
-                <h3>AI Mock Interviews</h3>
-                <p>Low-stress, adaptive interview simulations to build confidence and practical communication skills.</p>
-            </div>
-            <div class="card">
-                <i class="fas fa-chart-pie" style="font-size: 2.5rem; color: var(--primary-color); margin-bottom: 15px;"></i>
-                <h3>Progress Dashboard</h3>
-                <p>Track your growth and view predictive employability scores in a calm, clear, neurodiverse-friendly interface.</p>
-            </div>
-            <div class="card">
-                <i class="fas fa-universal-access" style="font-size: 2.5rem; color: var(--secondary-color); margin-bottom: 15px;"></i>
-                <h3>Highly Accessible</h3>
-                <p>Dyslexia fonts, customizable text sizing, high-contrast themes, and text-to-speech for all users.</p>
-            </div>
-        </div>
+        </section>
+
+        <section class="home-bottom-banner" aria-label="Progress dashboard link">
+            <div><h2>Small steps add up.</h2><p>Check in on your progress whenever you need a little motivation.</p></div>
+            <a href="dashboard.html" class="btn btn-secondary"><i class="fas fa-chart-pie"></i> View my progress</a>
+        </section>
     </main>
 
     <script src="js/main.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        try {
+            const user = JSON.parse(localStorage.getItem('user') || 'null');
+            if (user?.name) document.getElementById('homeUserName').textContent = `, ${user.name}`;
+        } catch (error) {
+            console.warn('Could not load the signed-in user name.', error);
+        }
+    </script>
 </body>
 </html>

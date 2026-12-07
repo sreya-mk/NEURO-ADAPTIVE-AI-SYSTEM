@@ -1,0 +1,561 @@
+{
+  "user_4f62f005-110c-468e-994e-fd405381e180": {
+    "id": "user_4f62f005-110c-468e-994e-fd405381e180",
+    "name": "Alex Morgan",
+    "email": "alex.morgan@example.com",
+    "passwordHash": "0ea3cfd49679e9c7db0dfa4b07f7defb:2089f5f5f5fbe6859c41314b3e0ef8bb2b7c0663d2eb3983151883cea23313586d587d64b8a35561e33f735ae727e3363e846aac17018471d83e0ff52985c78c",
+    "createdAt": 1787885215721,
+    "cognitiveStats": {
+      "workingMemory": 78,
+      "patternRecognition": 92,
+      "processingSpeed": 73,
+      "focusAttention": 99,
+      "problemSolving": 86
+    },
+    "portfolio": {
+      "headline": "NeuroAdaptAI Member & Learner",
+      "about": "Passionate about continuous learning, cognitive growth, and developing real-world skills.",
+      "location": "",
+      "website": "",
+      "github": "",
+      "linkedin": "",
+      "skills": [
+        {
+          "name": "Problem Solving",
+          "level": "Intermediate"
+        },
+        {
+          "name": "Pattern Recognition",
+          "level": "Advanced"
+        },
+        {
+          "name": "Communication",
+          "level": "Intermediate"
+        }
+      ],
+      "projects": [
+        {
+          "title": "Cognitive Growth Journey",
+          "description": "Participated in real-time neuro-adaptive cognitive assessments and interactive puzzle solving.",
+          "url": "",
+          "github": "",
+          "tags": [
+            "Cognitive Analysis",
+            "NeuroAdaptAI",
+            "Problem Solving"
+          ]
+        }
+      ],
+      "badges": [
+        "Early Explorer",
+        "Puzzle Solver"
+      ]
+    },
+    "puzzleResults": [
+      {
+        "category": "patterns",
+        "puzzleId": "pat-profile",
+        "correct": false,
+        "score": 216,
+        "responseTimeMs": 1500,
+        "round": 1,
+        "completedAt": 1787885693552
+      },
+      {
+        "category": "Pattern Recognition",
+        "puzzleId": "pat-1",
+        "correct": false,
+        "score": 0,
+        "responseTimeMs": 5230,
+        "round": 1,
+        "completedAt": 1787885744540
+      },
+      {
+        "category": "Pattern Recognition",
+        "puzzleId": "pat-2",
+        "correct": false,
+        "score": 0,
+        "responseTimeMs": 2149,
+        "round": 2,
+        "completedAt": 1787885750550
+      },
+      {
+        "category": "stroop",
+        "puzzleId": "reaction-test",
+        "correct": true,
+        "score": 50,
+        "responseTimeMs": 1500,
+        "round": 1,
+        "completedAt": 1787890935425
+      },
+      {
+        "category": "patterns",
+        "puzzleId": "pat-profile",
+        "correct": false,
+        "score": 216,
+        "responseTimeMs": 1500,
+        "round": 1,
+        "completedAt": 1787890937583
+      },
+      {
+        "category": "Memory Matrix",
+        "puzzleId": "mem-profile",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 1500,
+        "round": 1,
+        "completedAt": 1787890949810
+      },
+      {
+        "category": "stroop",
+        "puzzleId": "stroop-profile",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 1500,
+        "round": 1,
+        "completedAt": 1787890966634
+      },
+      {
+        "category": "logic",
+        "puzzleId": "log-profile",
+        "correct": false,
+        "score": 0,
+        "responseTimeMs": 1500,
+        "round": 1,
+        "completedAt": 1787890968836
+      },
+      {
+        "category": "Pattern Recognition",
+        "puzzleId": "pat-1",
+        "correct": false,
+        "score": 0,
+        "responseTimeMs": 4733,
+        "round": 1,
+        "completedAt": 1787891097982
+      },
+      {
+        "category": "Pattern Recognition",
+        "puzzleId": "pat-1",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 4195,
+        "round": 1,
+        "completedAt": 1787894528185
+      },
+      {
+        "category": "Pattern Recognition",
+        "puzzleId": "pat-2",
+        "correct": false,
+        "score": 0,
+        "responseTimeMs": 1556,
+        "round": 2,
+        "completedAt": 1787894536563
+      },
+      {
+        "category": "Pattern Recognition",
+        "puzzleId": "pat-3",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 1358,
+        "round": 3,
+        "completedAt": 1787894539596
+      },
+      {
+        "category": "Pattern Recognition",
+        "puzzleId": "pat-1",
+        "correct": false,
+        "score": 0,
+        "responseTimeMs": 3733,
+        "round": 4,
+        "completedAt": 1787894544723
+      },
+      {
+        "category": "Pattern Recognition",
+        "puzzleId": "pat-2",
+        "correct": false,
+        "score": 0,
+        "responseTimeMs": 1625,
+        "round": 5,
+        "completedAt": 1787894547693
+      },
+      {
+        "category": "Pattern Recognition",
+        "puzzleId": "pat-3",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 3004,
+        "round": 6,
+        "completedAt": 1787894552023
+      },
+      {
+        "category": "Pattern Recognition",
+        "puzzleId": "pat-1",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 5367,
+        "round": 7,
+        "completedAt": 1787894560944
+      },
+      {
+        "category": "Stroop Focus",
+        "puzzleId": "stroop-0",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 5673,
+        "round": 1,
+        "completedAt": 1787894576064
+      },
+      {
+        "category": "Stroop Focus",
+        "puzzleId": "stroop-1",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 7138,
+        "round": 1,
+        "completedAt": 1787894577528
+      },
+      {
+        "category": "Stroop Focus",
+        "puzzleId": "stroop-2",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 1714,
+        "round": 2,
+        "completedAt": 1787894582055
+      },
+      {
+        "category": "Stroop Focus",
+        "puzzleId": "stroop-3",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 1812,
+        "round": 3,
+        "completedAt": 1787894585175
+      },
+      {
+        "category": "Problem Solving",
+        "puzzleId": "log-1",
+        "correct": false,
+        "score": 0,
+        "responseTimeMs": 11193,
+        "round": 1,
+        "completedAt": 1787894606636
+      },
+      {
+        "category": "Pattern Recognition",
+        "puzzleId": "pat-1",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 18029,
+        "round": 1,
+        "completedAt": 1787895204311
+      },
+      {
+        "category": "stroop",
+        "puzzleId": "reaction-test",
+        "correct": true,
+        "score": 50,
+        "responseTimeMs": 1500,
+        "round": 1,
+        "completedAt": 1790250092077
+      },
+      {
+        "category": "Pattern Recognition",
+        "puzzleId": "pat-1",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 3441,
+        "round": 1,
+        "completedAt": 1792732131809
+      },
+      {
+        "category": "Pattern Recognition",
+        "puzzleId": "pat-2",
+        "correct": false,
+        "score": 0,
+        "responseTimeMs": 1356,
+        "round": 2,
+        "completedAt": 1792732141859
+      },
+      {
+        "category": "Stroop Focus",
+        "puzzleId": "stroop-0",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 5376,
+        "round": 1,
+        "completedAt": 1792732174297
+      },
+      {
+        "category": "Stroop Focus",
+        "puzzleId": "stroop-1",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 7026,
+        "round": 1,
+        "completedAt": 1792732175945
+      },
+      {
+        "category": "Stroop Focus",
+        "puzzleId": "stroop-2",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 7564,
+        "round": 1,
+        "completedAt": 1792732176482
+      },
+      {
+        "category": "Stroop Focus",
+        "puzzleId": "stroop-3",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 7768,
+        "round": 1,
+        "completedAt": 1792732176685
+      },
+      {
+        "category": "Stroop Focus",
+        "puzzleId": "stroop-4",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 7979,
+        "round": 1,
+        "completedAt": 1792732176897
+      },
+      {
+        "category": "Stroop Focus",
+        "puzzleId": "stroop-5",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 8184,
+        "round": 1,
+        "completedAt": 1792732177101
+      },
+      {
+        "category": "Stroop Focus",
+        "puzzleId": "stroop-6",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 8368,
+        "round": 1,
+        "completedAt": 1792732177286
+      },
+      {
+        "category": "Pattern Recognition",
+        "puzzleId": "pat-1",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 3848,
+        "round": 1,
+        "completedAt": 1792736145037
+      },
+      {
+        "category": "Memory Matrix",
+        "puzzleId": "mem-0",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 5573,
+        "round": 1,
+        "completedAt": 1792736164238
+      },
+      {
+        "category": "Pattern Recognition",
+        "puzzleId": "pat-1",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 3148,
+        "round": 1,
+        "completedAt": 1793391780573
+      },
+      {
+        "category": "Pattern Recognition",
+        "puzzleId": "pat-2",
+        "correct": false,
+        "score": 0,
+        "responseTimeMs": 1283,
+        "round": 2,
+        "completedAt": 1793391786658
+      },
+      {
+        "category": "Pattern Recognition",
+        "puzzleId": "pat-3",
+        "correct": false,
+        "score": 0,
+        "responseTimeMs": 1222,
+        "round": 3,
+        "completedAt": 1793391789652
+      },
+      {
+        "category": "Pattern Recognition",
+        "puzzleId": "pat-1",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 1046,
+        "round": 4,
+        "completedAt": 1793391793006
+      },
+      {
+        "category": "Pattern Recognition",
+        "puzzleId": "pat-2",
+        "correct": false,
+        "score": 0,
+        "responseTimeMs": 2257,
+        "round": 5,
+        "completedAt": 1793391797372
+      },
+      {
+        "category": "Pattern Recognition",
+        "puzzleId": "pat-1",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 5711,
+        "round": 1,
+        "completedAt": 1793392193268
+      },
+      {
+        "category": "Pattern Recognition",
+        "puzzleId": "pat-2",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 2861,
+        "round": 2,
+        "completedAt": 1793392198537
+      },
+      {
+        "category": "Pattern Recognition",
+        "puzzleId": "pat-3",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 2280,
+        "round": 3,
+        "completedAt": 1793392202994
+      },
+      {
+        "category": "Pattern Recognition",
+        "puzzleId": "pat-1",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 1617,
+        "round": 4,
+        "completedAt": 1793392206572
+      },
+      {
+        "category": "Pattern Recognition",
+        "puzzleId": "pat-2",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 2490,
+        "round": 5,
+        "completedAt": 1793392210566
+      },
+      {
+        "category": "Problem Solving",
+        "puzzleId": "log-1",
+        "correct": false,
+        "score": 0,
+        "responseTimeMs": 2531,
+        "round": 1,
+        "completedAt": 1793392788054
+      },
+      {
+        "category": "Stroop Focus",
+        "puzzleId": "stroop-0",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 1535,
+        "round": 1,
+        "completedAt": 1793392791349
+      },
+      {
+        "category": "Memory Matrix",
+        "puzzleId": "mem-0",
+        "correct": true,
+        "score": 100,
+        "responseTimeMs": 4397,
+        "round": 1,
+        "completedAt": 1793392800795
+      },
+      {
+        "category": "stroop",
+        "puzzleId": "reaction-test",
+        "correct": true,
+        "score": 50,
+        "responseTimeMs": 1125,
+        "round": 2,
+        "completedAt": 1793422748097
+      },
+      {
+        "category": "patterns",
+        "puzzleId": "pat-profile",
+        "correct": false,
+        "score": 0,
+        "responseTimeMs": 0,
+        "round": 3,
+        "completedAt": 1793422752598
+      },
+      {
+        "category": "Memory Matrix",
+        "puzzleId": "mem-0",
+        "correct": false,
+        "score": 0,
+        "responseTimeMs": 3934,
+        "round": 1,
+        "completedAt": 1793429775477
+      }
+    ]
+  },
+  "user_f756e035-9242-4fc5-a0a9-f1f0ba03df76": {
+    "id": "user_f756e035-9242-4fc5-a0a9-f1f0ba03df76",
+    "name": "sreya",
+    "email": "sreyamk24@gmal.com",
+    "passwordHash": "2f0079d43b956d3066c2f5d2a72c4983:4ded7a9c50a1f8d51f8aff2646e8f85a73ac4031a3a362ea56417192687b2c4f7d9034a052f2cc837986783b4ea5327dcadf5efa78a9d98efe21dd63d01f2038",
+    "createdAt": 1793425604136,
+    "cognitiveStats": {
+      "workingMemory": 70,
+      "patternRecognition": 75,
+      "processingSpeed": 72,
+      "focusAttention": 80,
+      "problemSolving": 74
+    },
+    "portfolio": {
+      "headline": "NeuroAdaptAI Member & Learner",
+      "about": "Passionate about continuous learning, cognitive growth, and developing real-world skills.",
+      "location": "",
+      "website": "",
+      "github": "",
+      "linkedin": "",
+      "skills": [
+        {
+          "name": "Problem Solving",
+          "level": "Intermediate"
+        },
+        {
+          "name": "Pattern Recognition",
+          "level": "Advanced"
+        },
+        {
+          "name": "Communication",
+          "level": "Intermediate"
+        }
+      ],
+      "projects": [
+        {
+          "title": "Cognitive Growth Journey",
+          "description": "Participated in real-time neuro-adaptive cognitive assessments and interactive puzzle solving.",
+          "url": "",
+          "github": "",
+          "tags": [
+            "Cognitive Analysis",
+            "NeuroAdaptAI",
+            "Problem Solving"
+          ]
+        }
+      ],
+      "badges": [
+        "Early Explorer",
+        "Puzzle Solver"
+      ]
+    },
+    "puzzleResults": []
+  }
+}

@@ -1,3 +1,5 @@
 node_modules/
 .env
 .DS_Store
+data/consented_interview_answers.jsonl
+training/real_world_*.joblib

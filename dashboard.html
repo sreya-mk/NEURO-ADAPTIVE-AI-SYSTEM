@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NeuroAdaptAI - Dashboard</title>
-    <meta name="description" content="Progress Tracking and Predictive Employability Scoring Dashboard.">
+    <meta name="description" content="Track learning activity, interview practice, and assessment results.">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -18,9 +18,12 @@
             <ul class="nav-links">
                 <li><a href="index.html">Home</a></li>
                 <li><a href="dashboard.html" class="active">Dashboard</a></li>
+                <li><a href="puzzle.html">Puzzles</a></li>
+                <li><a href="portfolio.html">Portfolio</a></li>
                 <li><a href="profile.html">Profiling</a></li>
                 <li><a href="learning.html">Learning</a></li>
                 <li><a href="interview.html">Interviews</a></li>
+                <li><a href="auth.html" id="nav-auth">Login</a></li>
             </ul>
         </div>
     </nav>
@@ -29,141 +32,236 @@
         <div class="dashboard-header">
             <div>
                 <h1>Your Progress Dashboard</h1>
-                <p>Welcome back! Here's a clear view of your learning journey and job readiness.</p>
+                <p>Review your learning activity, practice profile, and interview feedback.</p>
             </div>
-            <a href="learning.html" class="btn btn-primary">Continue Learning</a>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <a href="puzzle.html" class="btn btn-secondary"><i class="fas fa-puzzle-piece"></i> Puzzle Hub</a>
+                <a href="portfolio.html" class="btn btn-secondary"><i class="fas fa-id-card"></i> My Portfolio</a>
+                <a href="learning.html" class="btn btn-primary"><i class="fas fa-book-reader"></i> Continue Learning</a>
+            </div>
         </div>
 
         <div class="grid-4" style="margin-bottom: 30px;">
             <div class="card stat-card" style="border-left: 5px solid var(--primary-color);">
                 <i class="fas fa-star icon"></i>
-                <h3>Overall Employability</h3>
-                <div id="overallEmployabilityValue" class="value" style="color: var(--primary-color);">78%</div>
+                <h3>Interview Answer Score</h3>
+                <div id="overallEmployabilityValue" class="value" style="color: var(--primary-color);">--</div>
             </div>
             <div class="card stat-card" style="border-left: 5px solid var(--secondary-color);">
                 <i class="fas fa-check-circle icon" style="color: var(--secondary-color);"></i>
                 <h3>Modules Completed</h3>
-                <div id="modulesCompletedValue" class="value">12 / 20</div>
+                <div id="modulesCompletedValue" class="value">0 / 6</div>
             </div>
             <div class="card stat-card" style="border-left: 5px solid var(--warning);">
                 <i class="fas fa-clock icon" style="color: var(--warning);"></i>
-                <h3>Learning Pace</h3>
-                <div id="learningPaceValue" class="value">Steady</div>
+                <h3>Weekly Goal</h3>
+                <div id="learningPaceValue" class="value">0 / 3</div>
             </div>
             <div class="card stat-card" style="border-left: 5px solid var(--success);">
                 <i class="fas fa-arrow-up icon" style="color: var(--success);"></i>
-                <h3>Recent Growth</h3>
-                <div id="recentGrowthValue" class="value">+5%</div>
+                <h3>Modules This Week</h3>
+                <div id="recentGrowthValue" class="value">+0 this week</div>
             </div>
         </div>
 
         <div class="grid-2">
             <div class="card">
-                <h2>Skill Development Focus</h2>
-                <p style="margin-bottom: 15px; color: var(--text-muted);">Visual breakdown of your current vocational skill levels.</p>
+                <h2>Practice Profile</h2>
+                <p id="skillsChartNote" style="margin-bottom: 15px; color: var(--text-muted);">Starting practice indicators update as you complete puzzle tasks. Not diagnostic.</p>
                 <div style="position: relative; height: 300px;">
-                    <canvas id="skillsChart"></canvas>
+                    <canvas id="skillsChart" role="img" aria-label="Radar chart of your practice profile indicators"></canvas>
                 </div>
+                <details class="dashboard-chart-data">
+                    <summary>View practice profile values as text</summary>
+                    <ul id="skillsChartSummary"></ul>
+                </details>
             </div>
             
             <div class="card">
-                <h2>Predictive Employability Trend</h2>
-                <p style="margin-bottom: 15px; color: var(--text-muted);">How your job readiness score has improved over time.</p>
+                <h2>Learning Activity</h2>
+                <p style="margin-bottom: 15px; color: var(--text-muted);">Modules you marked complete each week.</p>
                 <div style="position: relative; height: 300px;">
-                    <canvas id="trendChart"></canvas>
+                    <canvas id="trendChart" role="img" aria-label="Bar chart of completed learning modules over five weeks"></canvas>
                 </div>
+                <details class="dashboard-chart-data">
+                    <summary>View weekly module counts as text</summary>
+                    <ul id="trendChartSummary"></ul>
+                </details>
             </div>
         </div>
         
-        <div class="card" style="margin-top: 30px;">
-            <h2>Personalized Recommendations</h2>
-            <ul style="list-style-type: none; padding: 0;">
-                <li style="padding: 15px 0; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 15px;">
-                    <i class="fas fa-bullseye" style="color: var(--primary-color); font-size: 1.5rem;"></i>
-                    <div>
-                        <strong>Focus Area:</strong> Workplace Communication
-                        <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">Your mock interview showed slight hesitation. Try the "Clear Communication" module next.</p>
-                    </div>
-                </li>
-                <li style="padding: 15px 0; display: flex; align-items: center; gap: 15px;">
-                    <i class="fas fa-thumbs-up" style="color: var(--success); font-size: 1.5rem;"></i>
-                    <div>
-                        <strong>Strength Highlight:</strong> Task Execution
-                        <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">You have a high accuracy rate in task-based modules. Great job staying focused!</p>
-                    </div>
-                </li>
-            </ul>
+        <section class="card dashboard-plan" aria-labelledby="dashboardPlanTitle">
+            <div class="dashboard-plan-header">
+                <div>
+                    <h2 id="dashboardPlanTitle">Your next step</h2>
+                    <p id="planNextCopy">Your learning plan will appear here after your preferences load.</p>
+                </div>
+                <a class="btn btn-primary" href="learning.html"><i class="fas fa-arrow-right" aria-hidden="true"></i> Open learning plan</a>
+            </div>
+            <h3 id="planNextTitle">Loading your recommendation</h3>
+            <div class="goal-progress" role="group" aria-label="Weekly learning goal progress">
+                <div class="goal-progress-track"><div id="weeklyGoalProgress" class="goal-progress-fill" style="width: 0%;"></div></div>
+                <span id="weeklyGoalLabel">0 of 3 modules this week</span>
+            </div>
         </div>
     </main>
 
     <script src="js/main.js"></script>
+    <script src="js/auth.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            // Chart global styling for neurodiversity (calm colors, clear fonts)
-            Chart.defaults.font.family = "'Inter', 'OpenDyslexic', sans-serif";
-            Chart.defaults.color = '#666';
-            
-            // Radar Chart for Skills
-            const ctxSkills = document.getElementById('skillsChart').getContext('2d');
-            new Chart(ctxSkills, {
+        document.addEventListener('DOMContentLoaded', async () => {
+            const safeRead = (key, fallback) => {
+                try { return JSON.parse(localStorage.getItem(key) || 'null') || fallback; }
+                catch (error) { return fallback; }
+            };
+            const user = safeRead('user', {});
+            const token = localStorage.getItem('token');
+            const learningKey = `neuroAdaptLearning:${user.id || 'guest'}`;
+            const learningState = safeRead(learningKey, { completed: [], weeklyGoal: 3, focus: 'all' });
+            const completed = Array.isArray(learningState.completed) ? learningState.completed : [];
+            const progress = (() => {
+                try { return JSON.parse(window.neuroAdaptStorage.getItem('neuroAdaptProgress') || 'null') || {}; }
+                catch (error) { return {}; }
+            })();
+            let cognitiveStats = user.cognitiveStats || {};
+
+            if (token) {
+                try {
+                    const response = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+                    if (response.ok) {
+                        const data = await response.json();
+                        cognitiveStats = data.user?.cognitiveStats || cognitiveStats;
+                    }
+                } catch (error) {
+                    console.warn('Could not refresh profile data', error);
+                }
+            }
+
+            const scoreList = Array.isArray(progress.interviewScores) ? progress.interviewScores : [];
+            const averageScore = scoreList.length
+                ? Math.round(scoreList.reduce((total, score) => total + Number(score || 0), 0) / scoreList.length)
+                : null;
+            document.getElementById('overallEmployabilityValue').textContent = averageScore === null ? '--' : `${averageScore}%`;
+
+            const weekStart = new Date();
+            weekStart.setHours(0, 0, 0, 0);
+            weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+            const thisWeekStart = weekStart.getTime();
+            const completedThisWeek = completed.filter(item => Number(item.completedAt) >= thisWeekStart).length;
+            const weeklyGoal = Math.max(1, Number(learningState.weeklyGoal) || 3);
+            document.getElementById('modulesCompletedValue').textContent = `${completed.length} / 6`;
+            document.getElementById('learningPaceValue').textContent = `${completedThisWeek} / ${weeklyGoal}`;
+            document.getElementById('recentGrowthValue').textContent = `+${completedThisWeek} this week`;
+            document.getElementById('weeklyGoalLabel').textContent = `${completedThisWeek} of ${weeklyGoal} modules this week`;
+            document.getElementById('weeklyGoalProgress').style.width = `${Math.min(100, (completedThisWeek / weeklyGoal) * 100)}%`;
+
+            let resources = [];
+            try {
+                const response = await fetch('/api/learning');
+                if (response.ok) resources = (await response.json()).resources || [];
+            } catch (error) {
+                console.warn('Could not load learning catalog', error);
+            }
+            if (resources.length) document.getElementById('modulesCompletedValue').textContent = `${completed.length} / ${resources.length}`;
+            const preferredPatterns = {
+                communication: /communication|email/i,
+                prioritization: /priorit|task|time management/i,
+                feedback: /feedback/i,
+                professional: /professional|behavior|workplace/i,
+                leadership: /leadership/i
+            };
+            const remaining = resources.filter(resource => !completed.some(item => String(item.id) === String(resource.id)));
+            const pattern = preferredPatterns[learningState.focus];
+            const recommendation = (pattern && remaining.find(resource => pattern.test(`${resource.title} ${resource.description || ''}`))) || remaining[0];
+            document.getElementById('planNextTitle').textContent = recommendation?.title || 'All modules complete';
+            document.getElementById('planNextCopy').textContent = recommendation
+                ? `Selected from your ${learningState.focus === 'all' ? 'learning plan' : `${learningState.focus} focus`}. Your weekly target is ${weeklyGoal} modules.`
+                : 'You have completed every module in the current learning catalog.';
+
+            const profileLabels = ['Working memory', 'Pattern recognition', 'Processing speed', 'Focus', 'Problem solving'];
+            const profileValues = [
+                cognitiveStats.workingMemory,
+                cognitiveStats.patternRecognition,
+                cognitiveStats.processingSpeed,
+                cognitiveStats.focusAttention,
+                cognitiveStats.problemSolving
+            ].map(value => Number(value) || 0);
+            const hasProfile = profileValues.some(value => value > 0);
+            if (!hasProfile) document.getElementById('skillsChartNote').textContent = 'Complete puzzle activities to build your practice profile.';
+
+            const skillsSummary = document.getElementById('skillsChartSummary');
+            if (hasProfile) {
+                profileLabels.forEach((label, index) => {
+                    const item = document.createElement('li');
+                    item.textContent = `${label}: ${profileValues[index]} out of 100`;
+                    skillsSummary.appendChild(item);
+                });
+            } else {
+                const item = document.createElement('li');
+                item.textContent = 'No practice profile values yet. Complete puzzle activities to build your profile.';
+                skillsSummary.appendChild(item);
+            }
+
+            const labels = [];
+            const weeklyCompletions = [];
+            for (let offset = 4; offset >= 0; offset--) {
+                const start = new Date(thisWeekStart);
+                start.setDate(start.getDate() - (offset * 7));
+                const end = start.getTime() + (7 * 24 * 60 * 60 * 1000);
+                labels.push(offset === 0 ? 'This week' : start.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }));
+                weeklyCompletions.push(completed.filter(item => Number(item.completedAt) >= start.getTime() && Number(item.completedAt) < end).length);
+            }
+            const trendSummary = document.getElementById('trendChartSummary');
+            labels.forEach((label, index) => {
+                const item = document.createElement('li');
+                item.textContent = `${label}: ${weeklyCompletions[index]} ${weeklyCompletions[index] === 1 ? 'module' : 'modules'}`;
+                trendSummary.appendChild(item);
+            });
+
+            if (!window.Chart) {
+                document.querySelectorAll('#skillsChart, #trendChart').forEach(canvas => {
+                    const message = document.createElement('p');
+                    message.className = 'chart-fallback';
+                    message.textContent = 'Charts are unavailable right now. Your progress data is still saved.';
+                    canvas.replaceWith(message);
+                });
+                return;
+            }
+
+            Chart.defaults.font.family = "'DM Sans', sans-serif";
+            Chart.defaults.color = '#63736e';
+
+            new Chart(document.getElementById('skillsChart'), {
                 type: 'radar',
                 data: {
-                    labels: ['Communication', 'Task Execution', 'Time Management', 'Problem Solving', 'Adaptability'],
+                    labels: profileLabels,
                     datasets: [{
-                        label: 'Your Current Level',
-                        data: [65, 90, 70, 80, 75],
-                        backgroundColor: 'rgba(74, 144, 226, 0.2)',
-                        borderColor: '#4A90E2',
-                        pointBackgroundColor: '#4A90E2',
-                        pointBorderColor: '#fff',
-                        pointHoverBackgroundColor: '#fff',
-                        pointHoverBorderColor: '#4A90E2'
+                        label: 'Assessment profile',
+                        data: profileValues,
+                        backgroundColor: 'rgba(23, 107, 91, 0.16)',
+                        borderColor: '#176b5b',
+                        pointBackgroundColor: '#dc7148',
+                        pointBorderColor: '#fff'
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    scales: {
-                        r: {
-                            angleLines: { color: 'rgba(0,0,0,0.1)' },
-                            grid: { color: 'rgba(0,0,0,0.1)' },
-                            pointLabels: { font: { size: 14, weight: '600' } },
-                            ticks: { display: false }
-                        }
-                    },
+                    scales: { r: { min: 0, max: 100, ticks: { display: false }, grid: { color: '#dce4de' }, angleLines: { color: '#dce4de' } } },
                     plugins: { legend: { display: false } }
                 }
             });
 
-            // Line Chart for Employability Trend
-            const ctxTrend = document.getElementById('trendChart').getContext('2d');
-            new Chart(ctxTrend, {
-                type: 'line',
+            new Chart(document.getElementById('trendChart'), {
+                type: 'bar',
                 data: {
-                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'],
-                    datasets: [{
-                        label: 'Employability Score (%)',
-                        data: [45, 55, 62, 70, 78],
-                        fill: true,
-                        backgroundColor: 'rgba(80, 227, 194, 0.2)',
-                        borderColor: '#50E3C2',
-                        tension: 0.4,
-                        borderWidth: 3,
-                        pointBackgroundColor: '#50E3C2',
-                        pointRadius: 6
-                    }]
+                    labels,
+                    datasets: [{ label: 'Modules completed', data: weeklyCompletions, backgroundColor: '#dc7148', borderRadius: 4, maxBarThickness: 34 }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            max: 100,
-                            grid: { color: 'rgba(0,0,0,0.05)' }
-                        },
-                        x: { grid: { display: false } }
-                    },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#e8eeea' } }, x: { grid: { display: false } } },
                     plugins: { legend: { display: false } }
                 }
             });

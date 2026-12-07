@@ -3,110 +3,777 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NeuroAdaptAI - Cognitive Profiling</title>
+    <title>NeuroAdaptAI - Learning Profile & Practice</title>
+    <meta name="description" content="Set learning preferences and practice with interactive workplace-skill activities.">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        .profiling-container { max-width: 700px; margin: 0 auto; text-align: center; }
-        .question-card { display: none; padding: 40px; background: var(--card-bg); border-radius: var(--border-radius); box-shadow: var(--shadow-md); border: 1px solid var(--border-color); }
-        .question-card.active { display: block; animation: fadeIn 0.5s ease; }
-        .options-grid { display: grid; grid-template-columns: 1fr; gap: 15px; margin-top: 30px; }
-        .option-btn { padding: 15px 20px; font-size: 1.1rem; text-align: left; background: var(--bg-color); border: 2px solid var(--border-color); border-radius: 12px; cursor: pointer; transition: var(--transition); color: var(--text-main); }
-        .option-btn:hover { border-color: var(--primary-color); background: rgba(74, 144, 226, 0.05); }
-        .progress-bar-container { width: 100%; height: 10px; background: var(--border-color); border-radius: 5px; margin-bottom: 30px; overflow: hidden; }
-        .progress-bar { height: 100%; background: var(--secondary-color); width: 0%; transition: width 0.3s ease; }
+        .profiling-container {
+            max-width: 850px;
+            margin: 30px auto;
+        }
+        .assessment-intro {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .intro-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .assessment-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .step-label {
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+        .pause-btn {
+            padding: 8px 14px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-main);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .question-card {
+            display: none;
+            padding: 35px;
+            background: var(--card-bg);
+            border-radius: var(--border-radius, 16px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            border: 1px solid var(--border-color);
+        }
+        .question-card.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 25px;
+        }
+        .option-btn {
+            padding: 16px 20px;
+            font-size: 1.05rem;
+            text-align: left;
+            background: var(--bg-color);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+        .option-btn:hover {
+            border-color: var(--primary-color);
+            background: var(--primary-light);
+            transform: translateX(4px);
+        }
+        .progress-bar-container {
+            width: 100%;
+            height: 10px;
+            background: var(--border-color);
+            border-radius: 5px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* Puzzle specific inline styles */
+        .seq-row {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+        .seq-item {
+            width: 65px;
+            height: 65px;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        .seq-item.target {
+            border: 2px dashed var(--primary-color);
+            background: #eef2ff;
+        }
+
+        .mem-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            max-width: 320px;
+            margin: 20px auto;
+        }
+        .mem-tile {
+            aspect-ratio: 1/1;
+            background: #f1f5f9;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .mem-tile.active {
+            background: var(--primary-color) !important;
+            transform: scale(1.05);
+        }
+        .mem-tile.success {
+            background: #10b981 !important;
+        }
+        .mem-tile.error {
+            background: #ef4444 !important;
+        }
+
+        .reaction-circle {
+            display: none;
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: #10b981;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 1.2rem;
+            border: none;
+            cursor: pointer;
+            margin: 20px auto;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+            animation: pulse 1s infinite;
+        }
+        .reaction-circle.ready {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
     </style>
 </head>
 <body class="animate-fade-in">
     <nav class="navbar">
         <div class="container">
             <div class="logo">
-                <i class="fas fa-brain"></i> NeuroAdapt<span>AI</span>
+                <a href="index.html" style="color: inherit; text-decoration: none;">
+                    <i class="fas fa-brain"></i> NeuroAdapt<span>AI</span>
+                </a>
             </div>
             <ul class="nav-links">
                 <li><a href="index.html">Home</a></li>
                 <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="puzzle.html">Puzzles</a></li>
+                <li><a href="portfolio.html">Portfolio</a></li>
                 <li><a href="profile.html" class="active">Profiling</a></li>
                 <li><a href="learning.html">Learning</a></li>
                 <li><a href="interview.html">Interviews</a></li>
+                <li><a href="auth.html" id="nav-auth">Login</a></li>
             </ul>
         </div>
     </nav>
 
     <main class="main-content container">
         <div class="profiling-container">
-            <h1>Cognitive Profiling Assessment</h1>
-            <p style="margin-bottom: 30px; color: var(--text-muted);">
-                Answer a few quick questions to help us tailor your learning experience. There are no right or wrong answers. Take your time.
+            <h1><i class="fas fa-user-check" style="color: var(--primary-color);"></i> Learning Profile & Practice</h1>
+            <p style="margin-bottom: 12px; color: var(--text-muted);">
+                Explore your learning preferences and practice with interactive cognitive activities.
+            </p>
+            <p class="scope-note">Practice indicators only. This activity is not a clinical assessment or a measure of employability.</p>
+
+            <div class="assessment-intro">
+                <div class="intro-item">
+                    <strong><i class="fas fa-puzzle-piece" style="color: var(--primary-color);"></i> Puzzles & Logic</strong>
+                    <span>Pattern, memory, and speed tests</span>
+                </div>
+                <div class="intro-item">
+                    <strong><i class="fas fa-chart-pie" style="color: var(--secondary-color);"></i> Practice Results</strong>
+                    <span>Summarizes scores from completed tasks</span>
+                </div>
+                <div class="intro-item">
+                    <strong><i class="fas fa-save" style="color: #10b981;"></i> Save & Resume</strong>
+                    <span>Partial progress stays on this device; completed results save to your account when signed in</span>
+                </div>
+            </div>
+
+            <section class="assessment-resume" id="assessmentResume" aria-labelledby="assessmentResumeTitle" hidden>
+                <div>
+                    <h2 id="assessmentResumeTitle">Assessment in progress</h2>
+                    <p id="assessmentResumeCopy">Your partial progress is saved on this device and has not been submitted.</p>
+                </div>
+                <div class="assessment-resume-actions">
+                    <button class="btn btn-primary" id="continueAssessmentBtn" type="button"><i class="fas fa-play" aria-hidden="true"></i> Continue</button>
+                    <button class="btn btn-secondary" id="restartAssessmentBtn" type="button"><i class="fas fa-redo" aria-hidden="true"></i> Start over</button>
+                </div>
+            </section>
+
+            <div class="assessment-toolbar" id="assessmentToolbar">
+                <span class="step-label" id="stepLabel">Step 1 of 8</span>
+                <button class="pause-btn" id="pauseAssessmentBtn" type="button"><i class="fas fa-pause"></i> Pause</button>
+                <button class="pause-btn" id="skipAssessmentBtn" type="button"><i class="fas fa-forward"></i> Skip this step</button>
+            </div>
+            <p class="assessment-pause-notice" id="assessmentPauseNotice" role="status" hidden>
+                Paused. Your place is saved on this device. Timed tasks restart when resumed.
+                <button class="pause-btn" id="resumeAssessmentBtn" type="button"><i class="fas fa-play"></i> Resume</button>
             </p>
 
             <div class="progress-bar-container">
-                <div class="progress-bar" id="progressBar"></div>
+                <div class="progress-bar" id="progressBar" style="width: 12.5%;"></div>
             </div>
 
-            <!-- Question 1 -->
-            <div class="question-card active" id="q1">
-                <h2>1. How do you prefer to receive instructions?</h2>
-                    <div class="options-grid">
-                        <button class="option-btn" onclick="recordAnswer(1,'A'); nextQuestion(1)">A) Reading detailed text</button>
-                        <button class="option-btn" onclick="recordAnswer(1,'B'); nextQuestion(1)">B) Looking at pictures or diagrams</button>
-                        <button class="option-btn" onclick="recordAnswer(1,'C'); nextQuestion(1)">C) Watching a video</button>
-                        <button class="option-btn" onclick="recordAnswer(1,'D'); nextQuestion(1)">D) Trying it out myself (hands-on)</button>
+            <!-- Step 1: Learning Style -->
+            <div class="question-card active" id="step1">
+                <h2>1. What is your primary learning and processing preference?</h2>
+                <p style="color: var(--text-muted); margin-top: 6px;">How do you best absorb new vocational tasks?</p>
+                <div class="options-grid">
+                    <button class="option-btn" onclick="submitProfileStep(1, 'A', 'Visual Diagrams'); nextStep(1)">
+                        <i class="fas fa-image" style="color: var(--primary-color); margin-right: 8px;"></i> A) Visual diagrams, infographics, and clear color cues
+                    </button>
+                    <button class="option-btn" onclick="submitProfileStep(1, 'B', 'Detailed Text'); nextStep(1)">
+                        <i class="fas fa-file-alt" style="color: var(--primary-color); margin-right: 8px;"></i> B) Structured, detailed written documentation
+                    </button>
+                    <button class="option-btn" onclick="submitProfileStep(1, 'C', 'Interactive Hands-On'); nextStep(1)">
+                        <i class="fas fa-tools" style="color: var(--primary-color); margin-right: 8px;"></i> C) Interactive hands-on exercises and trial-and-error
+                    </button>
+                    <button class="option-btn" onclick="submitProfileStep(1, 'D', 'Audio / Demonstration'); nextStep(1)">
+                        <i class="fas fa-video" style="color: var(--primary-color); margin-right: 8px;"></i> D) Video tutorials and guided walkthroughs
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Reaction Calibration -->
+            <div class="question-card" id="step2">
+                <h2>2. Reflex & Processing Speed Calibration</h2>
+                <p style="color: var(--text-muted); margin-top: 6px;">Click the button below to start. When the circle flashes green, tap it immediately!</p>
+                <div style="text-align: center; padding: 25px 0;">
+                    <div id="reactionStatus" style="font-weight: 600; color: var(--text-muted); margin-bottom: 15px;">Press "Start Calibration" when ready</div>
+                    <button class="btn btn-primary" id="reactionStartBtn" type="button" onclick="startReactionTest()">
+                        <i class="fas fa-play"></i> Start Calibration
+                    </button>
+                    <button class="reaction-circle" id="reactionTarget" type="button" onclick="handleReactionClick()">
+                        TAP NOW!
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: Pattern Logic Puzzle -->
+            <div class="question-card" id="step3">
+                <h2>3. Interactive Puzzle: Pattern Logic Matrix</h2>
+                <p style="color: var(--text-muted); margin-top: 6px;">Identify the missing number in this progressive exponential sequence:</p>
+                
+                <div class="seq-row">
+                    <div class="seq-item">3</div>
+                    <div class="seq-item">9</div>
+                    <div class="seq-item">27</div>
+                    <div class="seq-item">81</div>
+                    <div class="seq-item target">?</div>
+                </div>
+
+                <div class="options-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+                    <button class="option-btn" onclick="submitPuzzleAnswer('patterns', 'pat-profile', false, 162, 3); nextStep(3)">162</button>
+                    <button class="option-btn" onclick="submitPuzzleAnswer('patterns', 'pat-profile', true, 243, 3); nextStep(3)">243 (3 × 81)</button>
+                    <button class="option-btn" onclick="submitPuzzleAnswer('patterns', 'pat-profile', false, 216, 3); nextStep(3)">216</button>
+                    <button class="option-btn" onclick="submitPuzzleAnswer('patterns', 'pat-profile', false, 324, 3); nextStep(3)">324</button>
+                </div>
+            </div>
+
+            <!-- Step 4: Spatial Memory Grid Puzzle -->
+            <div class="question-card" id="step4">
+                <h2>4. Interactive Puzzle: Spatial Working Memory Grid</h2>
+                <p style="color: var(--text-muted); margin-top: 6px;" id="mem-status">Watch the highlighted tiles flash, then click to recall their positions.</p>
+                
+                <div style="text-align: center; margin: 15px 0;">
+                    <button id="start-mem-btn" class="btn btn-secondary" onclick="runProfilingMemoryPuzzle()">
+                        <i class="fas fa-eye"></i> Show Memory Pattern
+                    </button>
+                </div>
+
+                <div class="mem-grid" id="prof-mem-grid">
+                    <!-- 16 tiles -->
+                    <div class="mem-tile" data-idx="0" onclick="clickMemTile(0)"></div>
+                    <div class="mem-tile" data-idx="1" onclick="clickMemTile(1)"></div>
+                    <div class="mem-tile" data-idx="2" onclick="clickMemTile(2)"></div>
+                    <div class="mem-tile" data-idx="3" onclick="clickMemTile(3)"></div>
+                    <div class="mem-tile" data-idx="4" onclick="clickMemTile(4)"></div>
+                    <div class="mem-tile" data-idx="5" onclick="clickMemTile(5)"></div>
+                    <div class="mem-tile" data-idx="6" onclick="clickMemTile(6)"></div>
+                    <div class="mem-tile" data-idx="7" onclick="clickMemTile(7)"></div>
+                    <div class="mem-tile" data-idx="8" onclick="clickMemTile(8)"></div>
+                    <div class="mem-tile" data-idx="9" onclick="clickMemTile(9)"></div>
+                    <div class="mem-tile" data-idx="10" onclick="clickMemTile(10)"></div>
+                    <div class="mem-tile" data-idx="11" onclick="clickMemTile(11)"></div>
+                    <div class="mem-tile" data-idx="12" onclick="clickMemTile(12)"></div>
+                    <div class="mem-tile" data-idx="13" onclick="clickMemTile(13)"></div>
+                    <div class="mem-tile" data-idx="14" onclick="clickMemTile(14)"></div>
+                    <div class="mem-tile" data-idx="15" onclick="clickMemTile(15)"></div>
+                </div>
+
+                <div style="text-align: center; margin-top: 15px;">
+                    <button id="mem-continue-btn" class="btn btn-primary" style="display: none;" onclick="nextStep(4)">
+                        Continue to Step 5 <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 5: Stroop Speed & Conflict Inhibition -->
+            <div class="question-card" id="step5">
+                <h2>5. Interactive Puzzle: Stroop Attention & Focus Test</h2>
+                <p style="color: var(--text-muted); margin-top: 6px;">Does the written word match the font color below?</p>
+
+                <div style="text-align: center; padding: 30px 0;">
+                    <div style="font-size: 3.5rem; font-weight: 900; color: #10b981; letter-spacing: 2px; margin-bottom: 25px;">
+                        BLUE
                     </div>
-            </div>
 
-            <!-- Question 2 -->
-            <div class="question-card" id="q2">
-                <h2>2. In a noisy environment, how do you feel?</h2>
-                <div class="options-grid">
-                    <button class="option-btn" onclick="recordAnswer(2,'A'); nextQuestion(2)">A) I can easily tune it out.</button>
-                    <button class="option-btn" onclick="recordAnswer(2,'B'); nextQuestion(2)">B) It distracts me slightly.</button>
-                    <button class="option-btn" onclick="recordAnswer(2,'C'); nextQuestion(2)">C) It makes me feel overwhelmed.</button>
-                    <button class="option-btn" onclick="recordAnswer(2,'D'); nextQuestion(2)">D) I prefer background noise while working.</button>
+                    <div style="display: flex; justify-content: center; gap: 20px;">
+                        <button class="btn btn-primary" style="background: #ef4444; border: none; padding: 14px 30px; font-size: 1.1rem;" onclick="submitPuzzleAnswer('stroop', 'stroop-profile', true, 100, 5); nextStep(5)">
+                            <i class="fas fa-times"></i> NO (Word is 'BLUE', Color is Green)
+                        </button>
+                        <button class="btn btn-primary" style="background: #10b981; border: none; padding: 14px 30px; font-size: 1.1rem;" onclick="submitPuzzleAnswer('stroop', 'stroop-profile', false, 0, 5); nextStep(5)">
+                            <i class="fas fa-check"></i> YES (Match)
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <!-- Question 3 -->
-            <div class="question-card" id="q3">
-                <h2>3. How do you approach a large, complex task?</h2>
+            <!-- Step 6: Logic Deduction -->
+            <div class="question-card" id="step6">
+                <h2>6. Interactive Puzzle: Deductive Reasoning</h2>
+                <p style="color: var(--text-muted); margin-top: 6px;">In an automated system, if Rule A triggers whenever Rule B is FALSE, and Rule B is TRUE only when input X is above 50. If input X is 30, what happens?</p>
                 <div class="options-grid">
-                    <button class="option-btn" onclick="recordAnswer(3,'A'); nextQuestion(3)">A) Break it down into small, step-by-step pieces.</button>
-                    <button class="option-btn" onclick="recordAnswer(3,'B'); nextQuestion(3)">B) Jump in and figure it out as I go.</button>
-                    <button class="option-btn" onclick="recordAnswer(3,'C'); nextQuestion(3)">C) Look at the big picture first, then plan.</button>
-                    <button class="option-btn" onclick="recordAnswer(3,'D'); nextQuestion(3)">D) Ask someone for help or guidance to start.</button>
+                    <button class="option-btn" onclick="submitPuzzleAnswer('logic', 'log-profile', true, 100, 6); nextStep(6)">
+                        A) Rule A triggers (Because X ≤ 50 makes B False, triggering A)
+                    </button>
+                    <button class="option-btn" onclick="submitPuzzleAnswer('logic', 'log-profile', false, 0, 6); nextStep(6)">
+                        B) Rule B triggers
+                    </button>
+                    <button class="option-btn" onclick="submitPuzzleAnswer('logic', 'log-profile', false, 0, 6); nextStep(6)">
+                        C) Neither rule triggers
+                    </button>
+                    <button class="option-btn" onclick="submitPuzzleAnswer('logic', 'log-profile', false, 0, 6); nextStep(6)">
+                        D) System generates an error
+                    </button>
                 </div>
             </div>
 
-            <!-- Completion -->
+            <!-- Step 7: Workplace & Sensory Environment -->
+            <div class="question-card" id="step7">
+                <h2>7. Workplace & Sensory Environment Setup</h2>
+                <p style="color: var(--text-muted); margin-top: 6px;">Which adaptation creates your ideal focus state?</p>
+                <div class="options-grid">
+                    <button class="option-btn" onclick="submitProfileStep(7, 'A', 'Noise-controlled quiet zones'); nextStep(7)">
+                        <i class="fas fa-volume-mute" style="color: var(--primary-color); margin-right: 8px;"></i> A) Quiet workspace with minimal auditory distractions
+                    </button>
+                    <button class="option-btn" onclick="submitProfileStep(7, 'B', 'Clear checklists and asynchronous updates'); nextStep(7)">
+                        <i class="fas fa-tasks" style="color: var(--primary-color); margin-right: 8px;"></i> B) Clear checklists and asynchronous communication
+                    </button>
+                    <button class="option-btn" onclick="submitProfileStep(7, 'C', 'Flexible pacing with structured micro-breaks'); nextStep(7)">
+                        <i class="fas fa-clock" style="color: var(--primary-color); margin-right: 8px;"></i> C) Flexible pacing with scheduled short focus intervals
+                    </button>
+                    <button class="option-btn" onclick="submitProfileStep(7, 'D', 'High-contrast & accessible visual themes'); nextStep(7)">
+                        <i class="fas fa-adjust" style="color: var(--primary-color); margin-right: 8px;"></i> D) High-contrast UI themes and accessible dyslexia font
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 8: Completion & Radar Generation -->
             <div class="question-card" id="completion">
-                <i class="fas fa-check-circle" style="font-size: 4rem; color: var(--success); margin-bottom: 20px;"></i>
-                <h2>Profile Complete!</h2>
-                <p style="margin-bottom: 20px;">We've analyzed your interaction style and preferences. Your Neuro-Adaptive Engine is now active and your learning content has been personalized.</p>
-                <a href="learning.html" class="btn btn-primary" style="font-size: 1.1rem; padding: 15px 30px;">
-                    Start Personalized Learning <i class="fas fa-arrow-right" style="margin-left: 10px;"></i>
-                </a>
-            </div>
+                <div style="text-align: center;">
+                    <i class="fas fa-check-circle" style="font-size: 3.8rem; color: #10b981; margin-bottom: 15px;"></i>
+                    <h2>Assessment Complete</h2>
+                    <p style="color: var(--text-muted); max-width: 600px; margin: 0 auto 25px auto;">
+                        Review the practice scores and learning preferences recorded in this session. These indicators are not diagnostic.
+                    </p>
+                    <p id="assessmentSaveStatus" class="scope-note" role="status">Saving your assessment...</p>
+                </div>
 
+                <div class="grid-2" style="gap: 25px; align-items: center; margin-bottom: 30px;">
+                    <div style="position: relative; height: 280px; background: #f8fafc; border-radius: 12px; padding: 15px;">
+                        <canvas id="profileResultRadar"></canvas>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <div style="background: #eef2ff; border-left: 4px solid var(--primary-color); padding: 14px; border-radius: 8px;">
+                            <strong style="color: var(--primary-color);"><i class="fas fa-chart-bar"></i> Practice Highlights:</strong>
+                            <p id="profile-strengths-text" style="margin: 4px 0 0 0; font-size: 0.9rem; color: var(--text-color);">
+                                Your task scores will appear here after the assessment.
+                            </p>
+                        </div>
+                        <div style="background: #ecfdf5; border-left: 4px solid #10b981; padding: 14px; border-radius: 8px;">
+                            <strong style="color: #065f46;"><i class="fas fa-sliders-h"></i> Learning Plan:</strong>
+                            <p style="margin: 4px 0 0 0; font-size: 0.9rem; color: #065f46;">
+                                Your focus area and study pace can be adjusted any time from the Learning page.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
+                    <a href="portfolio.html" class="btn btn-primary" style="padding: 14px 28px; font-size: 1.05rem;">
+                        <i class="fas fa-id-card"></i> View My Portfolio
+                    </a>
+                    <a href="learning.html" class="btn btn-secondary" style="padding: 14px 28px; font-size: 1.05rem;">
+                        <i class="fas fa-book-open"></i> Start Learning Modules
+                    </a>
+                </div>
+            </div>
         </div>
     </main>
 
     <script src="js/main.js"></script>
+    <script src="js/auth.js"></script>
     <script>
-        const totalQuestions = 3;
-        function nextQuestion(current) {
-            document.getElementById(`q${current}`).classList.remove('active');
-            
-            // Calculate progress
-            const progress = (current / totalQuestions) * 100;
-            document.getElementById('progressBar').style.width = `${progress}%`;
+        const totalSteps = 8;
+        const profileData = { answers: {}, puzzleScores: {}, reactionTimeMs: 0 };
+        let reactionTimer = null;
+        let reactionStart = 0;
+        let currentStepIndex = 1;
+        let assessmentPaused = false;
+        let savedAssessment = null;
+        let assessmentStorageKey = 'neuroAdaptAssessment:guest';
+        try {
+            const signedInUser = JSON.parse(localStorage.getItem('user') || 'null');
+            if (signedInUser?.id) assessmentStorageKey = `neuroAdaptAssessment:${signedInUser.id}`;
+        } catch (error) {
+            console.warn('Could not identify assessment account', error);
+        }
 
-            if (current < totalQuestions) {
-                document.getElementById(`q${current + 1}`).classList.add('active');
-            } else {
-                document.getElementById('completion').classList.add('active');
-                document.getElementById('progressBar').style.width = `100%`;
+        function saveAssessmentProgress() {
+            if (currentStepIndex > 7) return;
+            localStorage.setItem(assessmentStorageKey, JSON.stringify({
+                step: currentStepIndex,
+                profileData,
+                savedAt: Date.now()
+            }));
+        }
+
+        function clearAssessmentProgress() {
+            localStorage.removeItem(assessmentStorageKey);
+            savedAssessment = null;
+        }
+
+        function prepareSavedAssessment() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(assessmentStorageKey) || 'null');
+                if (!saved || saved.step < 1 || saved.step > 7 || !saved.profileData) return;
+                savedAssessment = saved;
+                Object.assign(profileData, saved.profileData);
+                currentStepIndex = saved.step;
+                document.getElementById('step1').classList.remove('active');
+                document.getElementById('stepLabel').textContent = `Saved at step ${saved.step} of ${totalSteps}`;
+                document.getElementById('progressBar').style.width = `${(saved.step / totalSteps) * 100}%`;
+                document.getElementById('assessmentResumeCopy').textContent = `You stopped at step ${saved.step} of ${totalSteps}. Partial progress is saved on this device and has not been submitted.`;
+                document.getElementById('assessmentResume').hidden = false;
+                document.getElementById('assessmentToolbar').setAttribute('inert', '');
+                document.getElementById('assessmentToolbar').setAttribute('aria-hidden', 'true');
+            } catch (error) {
+                clearAssessmentProgress();
             }
         }
+        let memActive = [1, 6, 11, 14];
+        let userMemClicked = [];
+        let memAllowClick = false;
+
+        function nextStep(current) {
+            if (assessmentPaused) return;
+            document.getElementById(`step${current}`).classList.remove('active');
+            const next = current + 1;
+            currentStepIndex = next;
+            const progress = (next / totalSteps) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+            
+            if (next <= 7) {
+                saveAssessmentProgress();
+                const nextCard = document.getElementById(`step${next}`);
+                nextCard.classList.add('active');
+                document.getElementById('stepLabel').textContent = `Step ${next} of ${totalSteps}`;
+                const heading = nextCard.querySelector('h2');
+                if (heading) {
+                    heading.tabIndex = -1;
+                    heading.focus();
+                }
+            } else {
+                clearAssessmentProgress();
+                document.getElementById('pauseAssessmentBtn').hidden = true;
+                document.getElementById('skipAssessmentBtn').hidden = true;
+                document.getElementById('completion').classList.add('active');
+                document.getElementById('stepLabel').textContent = 'Completed';
+                document.getElementById('progressBar').style.width = '100%';
+                const heading = document.querySelector('#completion h2');
+                if (heading) {
+                    heading.tabIndex = -1;
+                    heading.focus();
+                }
+                finalizeProfiling();
+            }
+        }
+
+        function setAssessmentPaused(paused) {
+            assessmentPaused = paused;
+            const activeQuestion = document.querySelector('.question-card.active');
+            const pauseBtn = document.getElementById('pauseAssessmentBtn');
+            const skipBtn = document.getElementById('skipAssessmentBtn');
+            const pauseNotice = document.getElementById('assessmentPauseNotice');
+            if (activeQuestion) activeQuestion.inert = paused;
+            if (pauseNotice) pauseNotice.hidden = !paused;
+            if (skipBtn) skipBtn.disabled = paused;
+            if (pauseBtn) {
+                pauseBtn.setAttribute('aria-pressed', String(paused));
+                pauseBtn.innerHTML = paused
+                    ? '<i class="fas fa-play" aria-hidden="true"></i> Resume'
+                    : '<i class="fas fa-pause" aria-hidden="true"></i> Pause';
+            }
+
+            if (paused && currentStepIndex === 2) {
+                clearTimeout(reactionTimer);
+                document.getElementById('reactionTarget').classList.remove('ready');
+                document.getElementById('reactionStartBtn').disabled = false;
+                document.getElementById('reactionStatus').textContent = 'Paused. Resume to restart this timed activity.';
+            } else if (!paused && currentStepIndex === 2) {
+                startReactionTest();
+            }
+            if (!paused) pauseBtn?.focus();
+            saveAssessmentProgress();
+        }
+
+        function skipAssessmentStep() {
+            if (assessmentPaused || currentStepIndex > 7) return;
+            if (currentStepIndex === 2) {
+                clearTimeout(reactionTimer);
+                document.getElementById('reactionTarget').classList.remove('ready');
+                document.getElementById('reactionStartBtn').disabled = false;
+            }
+            if (currentStepIndex === 4) memAllowClick = false;
+            nextStep(currentStepIndex);
+        }
+
+        function submitProfileStep(step, code, text) {
+            profileData.answers[`step${step}`] = { code, text };
+            saveAssessmentProgress();
+        }
+
+        async function submitPuzzleAnswer(category, puzzleId, correct, score, currentStep) {
+            const normalizedScore = category === 'patterns' || category === 'logic'
+                ? (correct ? 100 : 0)
+                : Math.max(0, Math.min(100, Number(score) || 0));
+            profileData.puzzleScores[category] = { correct, score: normalizedScore };
+            saveAssessmentProgress();
+            
+            // Sync to backend
+            const token = localStorage.getItem('token');
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+
+            try {
+                await fetch('/api/puzzle/result', {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({
+                        category,
+                        puzzleId,
+                        correct,
+                        score: normalizedScore,
+                        responseTimeMs: puzzleId === 'reaction-test' ? profileData.reactionTimeMs : 0,
+                        round: currentStep
+                    })
+                });
+            } catch (e) {
+                console.error('Error syncing puzzle step', e);
+            }
+        }
+
+        // Reaction Step
+        function startReactionTest() {
+            const btn = document.getElementById('reactionStartBtn');
+            const target = document.getElementById('reactionTarget');
+            const status = document.getElementById('reactionStatus');
+            btn.disabled = true;
+            status.textContent = 'Wait for green circle...';
+
+            clearTimeout(reactionTimer);
+            reactionTimer = setTimeout(() => {
+                reactionStart = performance.now();
+                target.classList.add('ready');
+                status.textContent = 'TAP THE GREEN CIRCLE NOW!';
+            }, 800 + Math.random() * 1500);
+        }
+
+        function handleReactionClick() {
+            const elapsed = Math.round(performance.now() - reactionStart);
+            profileData.reactionTimeMs = elapsed;
+            saveAssessmentProgress();
+            document.getElementById('reactionTarget').classList.remove('ready');
+            document.getElementById('reactionStatus').textContent = `Response recorded: ${elapsed} ms!`;
+            
+            submitPuzzleAnswer('stroop', 'reaction-test', true, Math.max(50, 100 - Math.floor(elapsed / 10)), 2);
+            setTimeout(() => nextStep(2), 500);
+        }
+
+        // Memory Step
+        function runProfilingMemoryPuzzle() {
+            document.getElementById('start-mem-btn').style.display = 'none';
+            document.getElementById('mem-status').textContent = 'Memorize the flashing tiles...';
+            userMemClicked = [];
+
+            // Flash active tiles
+            memActive.forEach(idx => {
+                const tile = document.querySelector(`#prof-mem-grid .mem-tile[data-idx="${idx}"]`);
+                if (tile) tile.classList.add('active');
+            });
+
+            setTimeout(() => {
+                document.querySelectorAll('#prof-mem-grid .mem-tile').forEach(t => t.classList.remove('active'));
+                document.getElementById('mem-status').textContent = 'Now click all 4 tiles you just saw!';
+                memAllowClick = true;
+            }, 1800);
+        }
+
+        function clickMemTile(idx) {
+            if (!memAllowClick || userMemClicked.includes(idx)) return;
+            userMemClicked.push(idx);
+
+            const tile = document.querySelector(`#prof-mem-grid .mem-tile[data-idx="${idx}"]`);
+            if (memActive.includes(idx)) {
+                tile.classList.add('success');
+                if (userMemClicked.filter(i => memActive.includes(i)).length === memActive.length) {
+                    memAllowClick = false;
+                    document.getElementById('mem-status').textContent = 'Great memory recall! All tiles found.';
+                    submitPuzzleAnswer('Memory Matrix', 'mem-profile', true, 100, 4);
+                    document.getElementById('mem-continue-btn').style.display = 'inline-block';
+                }
+            } else {
+                tile.classList.add('error');
+                memAllowClick = false;
+                document.getElementById('mem-status').textContent = 'Position missed. Continue to next challenge.';
+                memActive.forEach(i => document.querySelector(`#prof-mem-grid .mem-tile[data-idx="${i}"]`).classList.add('active'));
+                submitPuzzleAnswer('Memory Matrix', 'mem-profile', false, 40, 4);
+                document.getElementById('mem-continue-btn').style.display = 'inline-block';
+            }
+        }
+
+        // Finalize
+        async function finalizeProfiling() {
+            const token = localStorage.getItem('token');
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+            const saveStatus = document.getElementById('assessmentSaveStatus');
+            if (saveStatus) saveStatus.textContent = token
+                ? 'Saving your assessment to your account...'
+                : 'This session is not signed in. Results will be shown here but not saved.';
+
+            try {
+                const response = await fetch('/api/submit', {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({
+                        event: 'profile_complete',
+                        timestamp: Date.now(),
+                        answers: profileData.answers,
+                        puzzleScores: profileData.puzzleScores,
+                        reactionTimeMs: profileData.reactionTimeMs
+                    })
+                });
+                if (saveStatus) saveStatus.textContent = response.ok
+                    ? 'Assessment saved to your account.'
+                    : 'Results are shown for this session. Sign in to save them to an account.';
+            } catch (e) {
+                console.error('Error submitting final profile', e);
+                if (saveStatus) saveStatus.textContent = 'Results are shown for this session but could not be saved.';
+            }
+
+            const practiceResults = [
+                { label: 'Pattern recognition', score: profileData.puzzleScores.patterns?.score },
+                { label: 'Focus & attention', score: profileData.puzzleScores.stroop?.score },
+                { label: 'Problem solving', score: profileData.puzzleScores.logic?.score },
+                { label: 'Working memory', score: profileData.puzzleScores['Memory Matrix']?.score },
+                { label: 'Processing speed', score: profileData.reactionTimeMs ? Math.max(0, 100 - Math.floor(profileData.reactionTimeMs / 10)) : 0 }
+            ];
+            const highlights = [...practiceResults].sort((first, second) => second.score - first.score).slice(0, 2);
+            document.getElementById('profile-strengths-text').textContent = `Highest task results: ${highlights.map(result => `${result.label} (${result.score}%)`).join(' and ')}. These are practice indicators, not a clinical measure.`;
+
+            const ctx = document.getElementById('profileResultRadar');
+            if (ctx) {
+                new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: practiceResults.map(result => result.label),
+                        datasets: [{
+                            label: 'Practice task scores',
+                            data: practiceResults.map(result => result.score),
+                            backgroundColor: 'rgba(23, 107, 91, 0.18)',
+                            borderColor: '#176b5b',
+                            pointBackgroundColor: '#dc7148',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                angleLines: { color: 'rgba(0,0,0,0.06)' },
+                                grid: { color: 'rgba(0,0,0,0.06)' },
+                                suggestedMin: 0,
+                                suggestedMax: 100,
+                                ticks: { display: false }
+                            }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+        }
+
+        document.getElementById('pauseAssessmentBtn').addEventListener('click', () => {
+            setAssessmentPaused(!assessmentPaused);
+        });
+        document.getElementById('resumeAssessmentBtn').addEventListener('click', () => {
+            setAssessmentPaused(false);
+        });
+        document.getElementById('skipAssessmentBtn').addEventListener('click', skipAssessmentStep);
+        prepareSavedAssessment();
+        document.getElementById('continueAssessmentBtn').addEventListener('click', () => {
+            if (!savedAssessment) return;
+            document.getElementById('assessmentResume').hidden = true;
+            document.getElementById('assessmentToolbar').removeAttribute('inert');
+            document.getElementById('assessmentToolbar').setAttribute('aria-hidden', 'false');
+            document.getElementById('step1').classList.remove('active');
+            const activeCard = document.getElementById(`step${currentStepIndex}`);
+            activeCard.classList.add('active');
+            document.getElementById('stepLabel').textContent = `Step ${currentStepIndex} of ${totalSteps}`;
+            const heading = activeCard.querySelector('h2');
+            if (heading) {
+                heading.tabIndex = -1;
+                heading.focus();
+            }
+        });
+        document.getElementById('restartAssessmentBtn').addEventListener('click', () => {
+            clearAssessmentProgress();
+            window.location.reload();
+        });
     </script>
 </body>
 </html>

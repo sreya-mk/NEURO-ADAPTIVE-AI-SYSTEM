@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroAdaptAI - Puzzle Practice</title>
+    <meta name="description" content="Interactive puzzle practice for pattern, memory, attention, and logic tasks.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .puzzle-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        .puzzle-tabs {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+        .puzzle-tab-btn {
+            padding: 10px 20px;
+            background: var(--card-bg, #ffffff);
+            border: 2px solid var(--border-color, #e2e8f0);
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-main, #172a27);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .puzzle-tab-btn:hover {
+            border-color: var(--primary-color, #176b5b);
+            color: var(--primary-color, #176b5b);
+            transform: translateY(-2px);
+        }
+        .puzzle-tab-btn.active {
+            background: var(--primary-color, #176b5b);
+            color: #ffffff;
+            border-color: var(--primary-color, #176b5b);
+            box-shadow: 0 4px 12px rgba(23, 107, 91, 0.18);
+        }
+
+        /* Puzzle Game Container */
+        .puzzle-arena {
+            background: var(--card-bg, #ffffff);
+            border-radius: 8px;
+            padding: 35px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color, #e2e8f0);
+            min-height: 480px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .puzzle-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color, #e2e8f0);
+        }
+
+        .stat-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .sequence-display {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 35px 0;
+            flex-wrap: wrap;
+        }
+        .seq-box {
+            width: 70px;
+            height: 70px;
+            border-radius: 12px;
+            background: #f8fafc;
+            border: 2px solid var(--border-color, #cbd5e1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color, #176b5b);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            transition: transform 0.2s;
+        }
+        .seq-box.target {
+            border: 2px dashed var(--primary-color, #176b5b);
+            background: var(--primary-light, #eaf3ed);
+            color: var(--primary-color, #176b5b);
+            animation: pulse-border 1.5s infinite;
+        }
+
+        @keyframes pulse-border {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Choice options */
+        .puzzle-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+        }
+        .option-btn {
+            padding: 16px;
+            border-radius: 12px;
+            border: 2px solid var(--border-color, #cbd5e1);
+            background: #f8fafc;
+            font-size: 1.15rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+        .option-btn:hover {
+            border-color: var(--primary-color, #176b5b);
+            background: var(--primary-light, #eaf3ed);
+            transform: translateY(-2px);
+        }
+
+        /* Memory Matrix Grid */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            max-width: 360px;
+            margin: 25px auto;
+        }
+        .grid-tile {
+            aspect-ratio: 1/1;
+            background: #f1f5f9;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            border: 2px solid transparent;
+        }
+        .grid-tile.active {
+            background: var(--primary-color, #176b5b) !important;
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(23, 107, 91, 0.25);
+        }
+        .grid-tile.success {
+            background: #10b981 !important;
+        }
+        .grid-tile.error {
+            background: #ef4444 !important;
+        }
+
+        /* Stroop Challenge Area */
+        .stroop-card {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .stroop-word {
+            font-size: 3.5rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+            user-select: none;
+            transition: transform 0.15s ease;
+        }
+        .stroop-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+        }
+
+        /* Feedback banner */
+        .feedback-banner {
+            margin-top: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 600;
+            animation: fadeIn 0.3s;
+        }
+        .feedback-banner.correct {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            display: flex;
+        }
+        .feedback-banner.incorrect {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+            display: flex;
+        }
+
+        /* Cognitive Trait Cards */
+        .metric-meter {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .metric-fill {
+            height: 100%;
+            background: var(--primary-color, #176b5b);
+            border-radius: 4px;
+            transition: width 0.6s ease;
+        }
+        .puzzle-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); gap: 25px; }
+        .focus-lab-controls { display: flex; flex-wrap: wrap; gap: 16px; margin: 20px 0; }
+        .focus-lab-controls label { display: grid; gap: 6px; min-width: 190px; font-weight: 600; }
+        .focus-lab-controls select { min-height: 44px; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-color); color: var(--text-main); }
+        .focus-lab-prompt { margin: 18px 0; padding: 16px; border-left: 4px solid var(--secondary-color); background: var(--primary-light); line-height: 1.8; }
+        .focus-lab-grid { display: grid; grid-template-columns: repeat(var(--focus-columns, 3), minmax(48px, 1fr)); gap: 10px; max-width: 520px; margin: 20px auto; }
+        .focus-lab-choice { min-height: 58px; padding: 10px; border: 2px solid var(--border-color); border-radius: 8px; background: var(--card-bg); color: var(--text-main); font-size: 1.15rem; font-weight: 700; cursor: pointer; }
+        .focus-lab-choice[aria-pressed="true"] { border-color: var(--primary-color); background: var(--primary-light); box-shadow: inset 0 0 0 2px var(--primary-color); }
+        .focus-lab-choice:focus-visible { outline: 3px solid var(--accent-color); outline-offset: 3px; }
+        .focus-lab-sequence { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; min-height: 58px; margin: 16px 0; }
+        .focus-lab-sequence span { display: grid; place-items: center; width: 52px; height: 52px; border: 2px solid var(--primary-color); border-radius: 8px; font-size: 1.2rem; font-weight: 700; }
+        .focus-lab-status { min-height: 1.8em; margin-top: 12px; color: var(--text-muted); }
+        @media (max-width: 600px) {
+            .puzzle-layout { grid-template-columns: minmax(0, 1fr); }
+            .puzzle-arena { padding: 20px; }
+            .puzzle-topbar { align-items: flex-start; flex-direction: column; }
+            .focus-lab-controls label { width: 100%; }
+        }
+    </style>
+</head>
+<body class="animate-fade-in">
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <a href="index.html" style="color: inherit; text-decoration: none;">
+                    <i class="fas fa-brain"></i> NeuroAdapt<span>AI</span>
+                </a>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="puzzle.html" class="active">Puzzles</a></li>
+                <li><a href="portfolio.html">Portfolio</a></li>
+                <li><a href="learning.html">Learning</a></li>
+                <li><a href="interview.html">Interviews</a></li>
+                <li><a href="auth.html" id="nav-auth">Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content container">
+        <div class="puzzle-header">
+            <div>
+                <h1><i class="fas fa-puzzle-piece" style="color: var(--primary-color);"></i> Puzzle Practice</h1>
+                <p style="color: var(--text-muted);">Choose a puzzle style and pace that suits you. Focus Lab offers untimed visual search, category sorting, and sequence recall with adjustable round sizes. Results are practice indicators, not an assessment.</p>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <span id="user-sync-status" class="stat-badge"><i class="fas fa-cloud"></i> Ready</span>
+                <a href="portfolio.html" class="btn btn-secondary" style="font-size: 0.9rem;"><i class="fas fa-user-circle"></i> View Practice Profile</a>
+            </div>
+        </div>
+
+        <!-- Puzzle Selection Tabs -->
+        <div class="puzzle-tabs">
+            <button class="puzzle-tab-btn active" onclick="switchPuzzle('patterns')">
+                <i class="fas fa-shapes"></i> Pattern Logic
+            </button>
+            <button class="puzzle-tab-btn" onclick="switchPuzzle('memory')">
+                <i class="fas fa-memory"></i> Memory Matrix
+            </button>
+            <button class="puzzle-tab-btn" onclick="switchPuzzle('stroop')">
+                <i class="fas fa-bolt"></i> Stroop Speed & Focus
+            </button>
+            <button class="puzzle-tab-btn" onclick="switchPuzzle('logic')">
+                <i class="fas fa-code-branch"></i> Logic Deductions
+            </button>
+            <button class="puzzle-tab-btn" onclick="switchPuzzle('concentration')">
+                <i class="fas fa-compass"></i> Focus Lab
+            </button>
+        </div>
+
+        <div class="puzzle-layout">
+            <!-- Interactive Game Arena -->
+            <div class="puzzle-arena">
+                <div>
+                    <div class="puzzle-topbar">
+                        <div style="display: flex; gap: 10px;">
+                            <span class="stat-badge" id="category-badge"><i class="fas fa-cubes"></i> Pattern Recognition</span>
+                            <span class="stat-badge" id="timer-badge"><i class="fas fa-stopwatch"></i> <span id="timer-text">0.0s</span></span>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <span class="stat-badge" style="background: var(--primary-light); color: var(--primary-color);">
+                                <i class="fas fa-fire"></i> Streak: <span id="streak-count" style="margin-left: 4px;">0</span>
+                            </span>
+                            <span class="stat-badge" style="background: #ecfdf5; color: #059669;">
+                                <i class="fas fa-star"></i> Score: <span id="score-count" style="margin-left: 4px;">0</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Puzzle Content Area -->
+                    <div id="game-stage">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Feedback & Next Button -->
+                <div>
+                    <div id="feedback-banner" class="feedback-banner">
+                        <div id="feedback-text"></div>
+                        <button id="next-puzzle-btn" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.9rem;" onclick="loadNextPuzzle()">Next <i class="fas fa-arrow-right"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cognitive Radar & Live Feedback Panel -->
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <div class="card">
+                    <h3 style="margin-bottom: 12px;"><i class="fas fa-chart-pie" style="color: var(--primary-color);"></i> Practice Profile</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">Starting indicators update as you complete tasks. Sign in to save puzzle results. Not diagnostic.</p>
+                    
+                    <div style="position: relative; height: 220px; margin-bottom: 15px;">
+                        <canvas id="liveCognitiveRadar"></canvas>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.88rem;">
+                        <div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Pattern Recognition</span>
+                                <strong id="stat-pat">75%</strong>
+                            </div>
+                            <div class="metric-meter"><div class="metric-fill" id="fill-pat" style="width: 75%;"></div></div>
+                        </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Working Memory</span>
+                                <strong id="stat-mem">70%</strong>
+                            </div>
+                            <div class="metric-meter"><div class="metric-fill" id="fill-mem" style="width: 70%;"></div></div>
+                        </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Processing Speed</span>
+                                <strong id="stat-spd">72%</strong>
+                            </div>
+                            <div class="metric-meter"><div class="metric-fill" id="fill-spd" style="width: 72%;"></div></div>
+                        </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Focus & Attention</span>
+                                <strong id="stat-foc">80%</strong>
+                            </div>
+                            <div class="metric-meter"><div class="metric-fill" id="fill-foc" style="width: 80%;"></div></div>
+                        </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Problem Solving</span>
+                                <strong id="stat-log">74%</strong>
+                            </div>
+                            <div class="metric-meter"><div class="metric-fill" id="fill-log" style="width: 74%;"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="background: var(--card-bg);">
+                    <h4 style="margin-bottom: 8px;"><i class="fas fa-lightbulb" style="color: var(--accent-color);"></i> Practice Tip</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
+                        Take breaks when you need them. Your results help you review practice activity; they do not predict workplace performance.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/main.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/puzzle.js"></script>
+</body>
+</html>

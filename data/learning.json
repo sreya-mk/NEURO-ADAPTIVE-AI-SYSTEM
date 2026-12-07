@@ -11,7 +11,7 @@
     {
       "id": 2,
       "title": "Task Prioritization & Execution",
-      "url": "https://www.udemy.com/courses/search/?q=workplace+communication",
+      "url": "https://www.udemy.com/courses/search/?q=task+prioritization",
       "description": "Strategies to break down large tasks into manageable steps and manage your time effectively.",
       "platform": "Udemy",
       "duration": "3 hours"
@@ -47,6 +47,62 @@
       "description": "Learn essential leadership skills to advance your career.",
       "platform": "Skillshare",
       "duration": "2 hours"
+    },
+    {
+      "id": 7,
+      "title": "Planning With Energy and Attention",
+      "description": "Build flexible work blocks around your attention, energy, and changing priorities.",
+      "platform": "In-app lesson",
+      "duration": "10-minute lesson"
+    },
+    {
+      "id": 8,
+      "title": "Self-Advocacy at Work",
+      "description": "Prepare clear, practical conversations about the conditions and tools that help you work well.",
+      "platform": "In-app lesson",
+      "duration": "10-minute lesson"
+    },
+    {
+      "id": 9,
+      "title": "Inclusive Team Communication",
+      "description": "Create shared communication habits that make expectations easier to understand and follow.",
+      "platform": "In-app lesson",
+      "duration": "10-minute lesson"
+    },
+    {
+      "id": 10,
+      "title": "Managing Sensory Load at Work",
+      "description": "Notice environmental distractions and explore practical adjustments that suit your situation.",
+      "platform": "In-app lesson",
+      "duration": "10-minute lesson"
+    },
+    {
+      "id": 11,
+      "title": "Handling Task Transitions",
+      "description": "Use simple cues to pause, switch tasks, and return after interruptions.",
+      "platform": "In-app lesson",
+      "duration": "10-minute lesson"
+    },
+    {
+      "id": 12,
+      "title": "Making Meetings More Accessible",
+      "description": "Prepare for meetings with clear goals, flexible participation, and written follow-up.",
+      "platform": "In-app lesson",
+      "duration": "10-minute lesson"
+    },
+    {
+      "id": 13,
+      "title": "Sharing Your Work Preferences",
+      "description": "Explain the conditions and communication habits that help you contribute effectively.",
+      "platform": "In-app lesson",
+      "duration": "10-minute lesson"
+    },
+    {
+      "id": 14,
+      "title": "Taking a Useful Reset",
+      "description": "Pause, identify a manageable next step, and return to work at a sustainable pace.",
+      "platform": "In-app lesson",
+      "duration": "10-minute lesson"
     }
   ]
 }

@@ -18,5 +18,101 @@
       "q3": "D"
     },
     "savedAt": 1786888046456
+  },
+  {
+    "event": "profile_complete",
+    "timestamp": 1787881872998,
+    "answers": {
+      "q1": "A",
+      "q2": "B",
+      "q3": "A"
+    },
+    "savedAt": 1787881873643
+  },
+  {
+    "event": "profile_complete",
+    "timestamp": 1787882515490,
+    "answers": {
+      "q1": "B",
+      "q2": "B",
+      "q3": "C"
+    },
+    "savedAt": 1787882515513
+  },
+  {
+    "event": "profile_complete",
+    "timestamp": 1787883694689,
+    "answers": {
+      "q1": "B",
+      "q2": "B",
+      "q3": "A",
+      "q4": "B",
+      "q6": "A",
+      "q7": "A"
+    },
+    "responseTimes": {
+      "q1": 18214,
+      "q2": 923,
+      "q3": 719,
+      "q4": 984,
+      "reaction": 2720,
+      "q5": 7397,
+      "q6": 2136,
+      "q7": 750
+    },
+    "savedAt": 1787883694713
+  },
+  {
+    "event": "profile_complete",
+    "type": "profile",
+    "payload": {
+      "answers": {
+        "step1": {
+          "code": "A",
+          "text": "Visual Diagrams"
+        },
+        "step7": {
+          "code": "B",
+          "text": "Clear checklists and asynchronous updates"
+        }
+      },
+      "puzzleScores": {
+        "stroop": {
+          "correct": true,
+          "score": 100
+        },
+        "patterns": {
+          "correct": false,
+          "score": 216
+        },
+        "Memory Matrix": {
+          "correct": true,
+          "score": 100
+        },
+        "logic": {
+          "correct": false,
+          "score": 0
+        }
+      },
+      "reactionTimeMs": 4254
+    },
+    "savedAt": 1787890970841
+  },
+  {
+    "event": "profile_complete",
+    "timestamp": 1787890970826,
+    "answers": {
+      "q1": "B",
+      "q2": "B",
+      "q3": "A",
+      "q4": "B"
+    },
+    "responseTimes": {
+      "q1": 9675,
+      "q2": 807,
+      "q3": 642,
+      "q4": 655
+    },
+    "savedAt": 1787890970853
   }
 ]

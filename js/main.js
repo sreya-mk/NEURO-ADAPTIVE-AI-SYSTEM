@@ -1,69 +1,214 @@
 document.addEventListener('DOMContentLoaded', () => {
+    const getCurrentAccountId = () => {
+        try {
+            return JSON.parse(localStorage.getItem('user') || 'null')?.id || 'guest';
+        } catch {
+            return 'guest';
+        }
+    };
+
+    const getAccountStorageKey = key => `${key}:${getCurrentAccountId()}`;
+
+    window.neuroAdaptStorage = {
+        getItem(key) {
+            const scopedKey = getAccountStorageKey(key);
+            let value = localStorage.getItem(scopedKey);
+            if (value === null && getCurrentAccountId() !== 'guest') {
+                value = localStorage.getItem(key);
+                if (value !== null) {
+                    localStorage.setItem(scopedKey, value);
+                    localStorage.removeItem(key);
+                }
+            }
+            return value;
+        },
+        setItem(key, value) {
+            localStorage.setItem(getAccountStorageKey(key), value);
+        },
+        removeItem(key) {
+            localStorage.removeItem(getAccountStorageKey(key));
+        },
+        key: getAccountStorageKey
+    };
+
     // Accessibility Widget Injection
     const widgetHTML = `
-        <button class="access-widget-btn" aria-label="Accessibility Options" title="Accessibility Options">
+        <button class="access-widget-btn" aria-label="Accessibility options" aria-expanded="false" aria-controls="accessibilityPanel" title="Accessibility options">
             <i class="fas fa-universal-access"></i>
         </button>
-        <div class="access-panel">
+        <div class="access-panel" id="accessibilityPanel" role="region" aria-label="Accessibility settings" aria-hidden="true" inert>
             <h3>Accessibility Settings</h3>
             
             <div class="access-option">
                 <label>Text Size</label>
-                <div class="access-controls">
-                    <button class="access-btn active" data-action="text-size" data-value="normal">A</button>
-                    <button class="access-btn" data-action="text-size" data-value="large">A+</button>
-                    <button class="access-btn" data-action="text-size" data-value="xlarge">A++</button>
+                <div class="access-controls" role="group" aria-label="Text size">
+                    <button class="access-btn" data-action="text-size" data-value="normal" aria-label="Normal text size" title="Normal text size">A</button>
+                    <button class="access-btn" data-action="text-size" data-value="large" aria-label="Large text" title="Large text">A+</button>
+                    <button class="access-btn" data-action="text-size" data-value="xlarge" aria-label="Extra large text" title="Extra large text">A++</button>
                 </div>
             </div>
 
             <div class="access-option">
                 <label>Theme (Color Contrast)</label>
-                <div class="access-controls">
-                    <button class="access-btn active" data-action="theme" data-value="light">Light</button>
+                <div class="access-controls" role="group" aria-label="Color theme">
+                    <button class="access-btn" data-action="theme" data-value="light">Light</button>
                     <button class="access-btn" data-action="theme" data-value="dark">Dark</button>
-                    <button class="access-btn" data-action="theme" data-value="high-contrast">High</button>
+                    <button class="access-btn" data-action="theme" data-value="high-contrast">High contrast</button>
                 </div>
             </div>
 
             <div class="access-option">
                 <label>Dyslexia Friendly Font</label>
-                <div class="access-controls">
-                    <button class="access-btn active" data-action="font" data-value="standard">Standard</button>
-                    <button class="access-btn" data-action="font" data-value="dyslexia">Dyslexia</button>
+                <div class="access-controls" role="group" aria-label="Font style">
+                    <button class="access-btn" data-action="font" data-value="standard">Standard</button>
+                    <button class="access-btn" data-action="font" data-value="dyslexia">Dyslexia-friendly</button>
+                </div>
+            </div>
+
+            <div class="access-option">
+                <label>Line spacing</label>
+                <div class="access-controls" role="group" aria-label="Line spacing">
+                    <button class="access-btn" data-action="line-spacing" data-value="normal">Standard</button>
+                    <button class="access-btn" data-action="line-spacing" data-value="relaxed">Relaxed</button>
+                </div>
+            </div>
+
+            <div class="access-option">
+                <label>Word spacing</label>
+                <div class="access-controls" role="group" aria-label="Word spacing">
+                    <button class="access-btn" data-action="word-spacing" data-value="normal">Standard</button>
+                    <button class="access-btn" data-action="word-spacing" data-value="wide">Wide</button>
+                </div>
+            </div>
+
+            <div class="access-option">
+                <label>Reading guide</label>
+                <div class="access-controls" role="group" aria-label="Reading guide">
+                    <button class="access-btn" data-action="reading-guide" data-value="off">Off</button>
+                    <button class="access-btn" data-action="reading-guide" data-value="on">On</button>
+                </div>
+            </div>
+
+            <div class="access-option">
+                <label>Focus support</label>
+                <div class="access-controls" role="group" aria-label="Focus support">
+                    <button class="access-btn" data-action="focus-mode" data-value="off">Standard view</button>
+                    <button class="access-btn" data-action="focus-mode" data-value="on">Focus view</button>
+                </div>
+            </div>
+
+            <div class="access-option">
+                <label for="focusTimerStatus">Focus block</label>
+                <div class="focus-timer-controls">
+                    <strong id="focusTimerStatus" role="status" aria-live="polite">15:00 focus</strong>
+                    <button type="button" class="access-action-btn" id="focusTimerToggle">Start</button>
+                    <button type="button" class="access-action-btn" id="focusTimerReset">Reset</button>
+                </div>
+            </div>
+
+            <div class="access-option">
+                <label>Read selected text</label>
+                <div class="focus-timer-controls">
+                    <button type="button" class="access-action-btn" id="readSelectionBtn">Read selection</button>
+                    <button type="button" class="access-action-btn" id="stopReadingBtn">Stop</button>
+                </div>
+                <span id="readingStatus" class="access-help" role="status" aria-live="polite">Select text on the page, then choose Read selection.</span>
+            </div>
+
+            <div class="access-option">
+                <label>Motion</label>
+                <div class="access-controls" role="group" aria-label="Motion preference">
+                    <button class="access-btn" data-action="motion" data-value="system">Use device setting</button>
+                    <button class="access-btn" data-action="motion" data-value="reduced">Reduce motion</button>
                 </div>
             </div>
             
             <div class="access-option">
-                <label>Text-to-Speech (Hover)</label>
-                <div class="access-controls">
-                    <button class="access-btn active" data-action="tts" data-value="off">Off</button>
+                <label>Read text under cursor</label>
+                <div class="access-controls" role="group" aria-label="Text-to-speech">
+                    <button class="access-btn" data-action="tts" data-value="off">Off</button>
                     <button class="access-btn" data-action="tts" data-value="on">On</button>
                 </div>
+                <span class="access-help">Choose On, then pause your cursor over a heading, paragraph, link, or button to hear it read. Use Read selection for highlighted text.</span>
             </div>
         </div>
     `;
 
     document.body.insertAdjacentHTML('beforeend', widgetHTML);
+    const readingGuide = document.createElement('div');
+    readingGuide.className = 'reading-guide';
+    readingGuide.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(readingGuide);
+
+    let pointerX = window.innerWidth / 2;
+    let pointerY = window.innerHeight / 2;
+    const positionReadingGuide = (x, y) => {
+        pointerX = x;
+        pointerY = y;
+        readingGuide.style.setProperty('--guide-x', `${pointerX}px`);
+        readingGuide.style.top = `${pointerY}px`;
+    };
+    positionReadingGuide(pointerX, pointerY);
+
+    window.addEventListener('pointermove', event => {
+        if (document.body.classList.contains('reading-guide-on')) {
+            positionReadingGuide(event.clientX, event.clientY);
+        }
+    }, { passive: true });
+    document.addEventListener('focusin', event => {
+        if (!document.body.classList.contains('reading-guide-on')) return;
+        const bounds = event.target.getBoundingClientRect();
+        positionReadingGuide(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
+    });
 
     const widgetBtn = document.querySelector('.access-widget-btn');
     const panel = document.querySelector('.access-panel');
 
     widgetBtn.addEventListener('click', () => {
         panel.classList.toggle('show');
+        const isOpen = panel.classList.contains('show');
+        widgetBtn.setAttribute('aria-expanded', String(isOpen));
+        panel.setAttribute('aria-hidden', String(!isOpen));
+        panel.toggleAttribute('inert', !isOpen);
+        if (isOpen) panel.querySelector('.access-btn')?.focus();
+    });
+
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && panel.classList.contains('show')) {
+            panel.classList.remove('show');
+            widgetBtn.setAttribute('aria-expanded', 'false');
+            panel.setAttribute('aria-hidden', 'true');
+            panel.setAttribute('inert', '');
+            widgetBtn.focus();
+        }
     });
 
     // Handle Accessibility Settings
     const accessBtns = document.querySelectorAll('.access-btn');
     
     // Load saved settings
-    const loadSettings = () => {
-        const settings = JSON.parse(localStorage.getItem('neuroAdaptSettings')) || {
+    const defaultSettings = {
             textSize: 'normal',
             theme: 'light',
             font: 'standard',
+            lineSpacing: 'normal',
+            wordSpacing: 'normal',
+            readingGuide: 'off',
+            focusMode: 'off',
+            motion: 'system',
             tts: 'off'
-        };
+    };
 
+    const getSettings = () => {
+        try {
+            return { ...defaultSettings, ...JSON.parse(window.neuroAdaptStorage.getItem('neuroAdaptSettings') || '{}') };
+        } catch (err) {
+            return { ...defaultSettings };
+        }
+    };
+
+    const loadSettings = () => {
+        const settings = getSettings();
         applySettings(settings);
     };
 
@@ -84,6 +229,13 @@ document.addEventListener('DOMContentLoaded', () => {
             document.body.classList.remove('dyslexia-font');
         }
 
+        document.body.classList.toggle('line-relaxed', settings.lineSpacing === 'relaxed');
+        document.body.classList.toggle('word-wide', settings.wordSpacing === 'wide');
+        document.body.classList.toggle('reading-guide-on', settings.readingGuide === 'on');
+        if (settings.readingGuide === 'on') positionReadingGuide(pointerX, pointerY);
+        document.body.classList.toggle('focus-mode', settings.focusMode === 'on');
+        document.body.classList.toggle('reduce-motion', settings.motion === 'reduced');
+
         // Update active states on buttons
         accessBtns.forEach(btn => {
             const action = btn.dataset.action;
@@ -98,8 +250,14 @@ document.addEventListener('DOMContentLoaded', () => {
             if (action === 'font' && value === settings.font) btn.classList.add('active');
             else if (action === 'font') btn.classList.remove('active');
             
-            if (action === 'tts' && value === settings.tts) btn.classList.add('active');
-            else if (action === 'tts') btn.classList.remove('active');
+            const selectedValue = action === 'line-spacing' ? settings.lineSpacing
+                : action === 'word-spacing' ? settings.wordSpacing
+                    : action === 'reading-guide' ? settings.readingGuide
+                        : action === 'focus-mode' ? settings.focusMode
+                : action === 'motion' ? settings.motion
+                    : action === 'tts' ? settings.tts : null;
+            if (selectedValue !== null && value === selectedValue) btn.classList.add('active');
+            else if (selectedValue !== null) btn.classList.remove('active');
         });
 
         // TTS setup
@@ -112,52 +270,160 @@ document.addEventListener('DOMContentLoaded', () => {
 
     accessBtns.forEach(btn => {
         btn.addEventListener('click', (e) => {
-            const action = e.target.dataset.action;
-            const value = e.target.dataset.value;
-            
-            const settings = JSON.parse(localStorage.getItem('neuroAdaptSettings')) || {
-                textSize: 'normal',
-                theme: 'light',
-                font: 'standard',
-                tts: 'off'
-            };
+            const selectedBtn = e.target.closest('.access-btn');
+            if (!selectedBtn) return;
+            const action = selectedBtn.dataset.action;
+            const value = selectedBtn.dataset.value;
+            const settings = getSettings();
 
             if (action === 'text-size') settings.textSize = value;
             if (action === 'theme') settings.theme = value;
             if (action === 'font') settings.font = value;
+            if (action === 'line-spacing') settings.lineSpacing = value;
+            if (action === 'word-spacing') settings.wordSpacing = value;
+            if (action === 'reading-guide') settings.readingGuide = value;
+            if (action === 'focus-mode') settings.focusMode = value;
+            if (action === 'motion') settings.motion = value;
             if (action === 'tts') settings.tts = value;
 
-            localStorage.setItem('neuroAdaptSettings', JSON.stringify(settings));
+            window.neuroAdaptStorage.setItem('neuroAdaptSettings', JSON.stringify(settings));
             applySettings(settings);
         });
     });
 
+    const focusTimerStatus = document.getElementById('focusTimerStatus');
+    const focusTimerToggle = document.getElementById('focusTimerToggle');
+    const focusTimerReset = document.getElementById('focusTimerReset');
+    let focusTimerSeconds = 15 * 60;
+    let focusTimerMode = 'focus';
+    let focusTimerInterval = null;
+
+    const renderFocusTimer = () => {
+        const minutes = String(Math.floor(focusTimerSeconds / 60)).padStart(2, '0');
+        const seconds = String(focusTimerSeconds % 60).padStart(2, '0');
+        if (focusTimerStatus) focusTimerStatus.textContent = `${minutes}:${seconds} ${focusTimerMode}`;
+    };
+
+    focusTimerToggle.addEventListener('click', () => {
+        if (focusTimerInterval) {
+            clearInterval(focusTimerInterval);
+            focusTimerInterval = null;
+            focusTimerToggle.textContent = 'Resume';
+            return;
+        }
+        if (focusTimerSeconds === 0) {
+            focusTimerMode = 'focus';
+            focusTimerSeconds = 15 * 60;
+        }
+        focusTimerToggle.textContent = 'Pause';
+        focusTimerInterval = setInterval(() => {
+            focusTimerSeconds -= 1;
+            if (focusTimerSeconds <= 0) {
+                focusTimerSeconds = 0;
+                clearInterval(focusTimerInterval);
+                focusTimerInterval = null;
+                focusTimerMode = focusTimerMode === 'focus' ? 'break' : 'focus';
+                focusTimerSeconds = focusTimerMode === 'break' ? 5 * 60 : 15 * 60;
+                renderFocusTimer();
+                focusTimerToggle.textContent = `Start ${focusTimerMode}`;
+                return;
+            }
+            renderFocusTimer();
+        }, 1000);
+    });
+
+    focusTimerReset.addEventListener('click', () => {
+        clearInterval(focusTimerInterval);
+        focusTimerInterval = null;
+        focusTimerMode = 'focus';
+        focusTimerSeconds = 15 * 60;
+        focusTimerToggle.textContent = 'Start focus';
+        renderFocusTimer();
+    });
+
+    document.getElementById('readSelectionBtn').addEventListener('click', () => {
+        const selectedText = window.getSelection()?.toString().trim();
+        const readingStatus = document.getElementById('readingStatus');
+        if (!selectedText) {
+            readingStatus.textContent = 'Select some text on the page first.';
+            return;
+        }
+        if (!window.speechSynthesis) {
+            readingStatus.textContent = 'Read aloud is not supported in this browser.';
+            return;
+        }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(selectedText);
+        utterance.onend = () => { readingStatus.textContent = 'Finished reading selection.'; };
+        utterance.onerror = () => { readingStatus.textContent = 'Could not read the selection aloud.'; };
+        readingStatus.textContent = 'Reading selection.';
+        window.speechSynthesis.speak(utterance);
+    });
+
+    document.getElementById('stopReadingBtn').addEventListener('click', () => {
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        document.getElementById('readingStatus').textContent = 'Read aloud stopped.';
+    });
+
     // Simple Text-to-Speech implementation
     let ttsEnabled = false;
-    const synth = window.speechSynthesis;
+    const hoverSpeakSelector = 'h1, h2, h3, h4, h5, h6, p, li, a, button, span, label, th, td, blockquote, summary, dt, dd, figcaption, legend, caption, [role="heading"]';
+    let hoverSpeakTimer = null;
+    let hoveredSpeakTarget = null;
 
-    const speakText = (e) => {
-        if (!ttsEnabled) return;
-        
-        // Stop current speech
-        synth.cancel();
+    const speakHoveredText = (target) => {
+        if (target.closest('i, svg, [aria-hidden="true"]')) return;
+        const text = target.innerText || target.textContent || '';
+        if (!text.trim()) return;
+        if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return;
 
-        const text = e.target.innerText || e.target.textContent;
-        if (text && text.trim().length > 0 && ['H1', 'H2', 'H3', 'P', 'A', 'BUTTON', 'SPAN', 'LABEL', 'TH', 'TD'].includes(e.target.tagName)) {
-            const utterThis = new SpeechSynthesisUtterance(text);
-            synth.speak(utterThis);
-        }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text.trim());
+        utterance.lang = document.documentElement.lang || 'en-US';
+        window.speechSynthesis.resume();
+        window.speechSynthesis.speak(utterance);
+    };
+
+    const scheduleHoverSpeech = (target) => {
+        if (!ttsEnabled || !target || target === hoveredSpeakTarget) return;
+        hoveredSpeakTarget = target;
+        clearTimeout(hoverSpeakTimer);
+        hoverSpeakTimer = setTimeout(() => speakHoveredText(target), 450);
+    };
+
+    const handleHoverSpeech = (event) => {
+        const eventTarget = event.target instanceof Element ? event.target : null;
+        const target = eventTarget?.closest('i, svg, [aria-hidden="true"]')
+            ? eventTarget.closest('a, button')
+            : eventTarget?.closest(hoverSpeakSelector);
+        scheduleHoverSpeech(target);
+    };
+
+    const handleHoverLeave = (event) => {
+        if (!(event.target instanceof Element) || !hoveredSpeakTarget || !event.target.contains(hoveredSpeakTarget)) return;
+        const nextTarget = event.relatedTarget instanceof Element
+            ? event.relatedTarget.closest(hoverSpeakSelector)
+            : null;
+        if (nextTarget === hoveredSpeakTarget) return;
+        clearTimeout(hoverSpeakTimer);
+        hoveredSpeakTarget = null;
     };
 
     const enableTTS = () => {
         ttsEnabled = true;
-        document.body.addEventListener('mouseover', speakText);
+        document.addEventListener('pointerover', handleHoverSpeech);
+        document.addEventListener('pointerout', handleHoverLeave);
+        document.addEventListener('focusin', handleHoverSpeech);
     };
 
     const disableTTS = () => {
         ttsEnabled = false;
-        synth.cancel();
-        document.body.removeEventListener('mouseover', speakText);
+        clearTimeout(hoverSpeakTimer);
+        hoveredSpeakTarget = null;
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        document.removeEventListener('pointerover', handleHoverSpeech);
+        document.removeEventListener('pointerout', handleHoverLeave);
+        document.removeEventListener('focusin', handleHoverSpeech);
     };
 
     loadSettings();
@@ -165,21 +431,26 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- Frontend ↔ Backend wiring ---
     async function fetchProfile() {
         try {
-            const res = await fetch('/api/profile');
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            const res = await fetch('/api/profile', { headers: { Authorization: `Bearer ${token}` } });
             if (!res.ok) return;
             const data = await res.json();
             const container = document.querySelector('.profiling-container');
             if (container) {
-                const el = document.createElement('div');
-                el.className = 'profile-summary';
-                el.innerHTML = `
-                    <div style="text-align:left; margin-bottom:18px; padding:16px; border-radius:12px; border:1px solid var(--border-color); background:var(--card-bg);">
-                        <h3 style="margin:0 0 6px 0;">${data.name}</h3>
-                        <div style="color:var(--text-muted); margin-bottom:8px;">${data.title}</div>
-                        <p style="margin:0 0 8px 0;">${data.bio}</p>
-                        <div style="font-size:0.9rem; color:var(--text-main);"><strong>Skills:</strong> ${data.skills ? data.skills.join(', ') : ''}</div>
-                    </div>
-                `;
+                const el = document.createElement('section');
+                el.className = 'profile-summary card';
+                const name = document.createElement('h3');
+                name.textContent = data.name || 'Your profile';
+                const title = document.createElement('p');
+                title.className = 'profile-summary-title';
+                title.textContent = data.title || 'NeuroAdaptAI Member & Learner';
+                const bio = document.createElement('p');
+                bio.textContent = data.bio || 'Add a short introduction to your portfolio to personalize this profile.';
+                const skills = document.createElement('p');
+                skills.className = 'profile-summary-skills';
+                skills.textContent = `Skills: ${(data.skills || []).join(', ') || 'Add skills in your portfolio'}`;
+                el.append(name, title, bio, skills);
                 const first = container.querySelector('.progress-bar-container');
                 if (first) container.insertBefore(el, first.nextSibling);
                 else container.insertBefore(el, container.firstChild);
@@ -189,6 +460,158 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function getLearningStateKey() {
+        let userId = 'guest';
+        try {
+            userId = JSON.parse(localStorage.getItem('user') || 'null')?.id || userId;
+        } catch (err) {
+            console.warn('Could not read current user', err);
+        }
+        return `neuroAdaptLearning:${userId}`;
+    }
+
+    function readLearningState() {
+        const defaults = { focus: 'all', weeklyGoal: 3, sessionMinutes: 25, completed: [] };
+        try {
+            const saved = JSON.parse(localStorage.getItem(getLearningStateKey()) || '{}');
+            return {
+                ...defaults,
+                ...saved,
+                completed: Array.isArray(saved.completed) ? saved.completed : []
+            };
+        } catch (err) {
+            return defaults;
+        }
+    }
+
+    function saveLearningState(state) {
+        localStorage.setItem(getLearningStateKey(), JSON.stringify(state));
+    }
+
+    function getWeekStart() {
+        const date = new Date();
+        date.setHours(0, 0, 0, 0);
+        date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
+        return date.getTime();
+    }
+
+    function matchesLearningFocus(resource, focus) {
+        const keywords = {
+            communication: /communication|email|inclusive team|meeting|work preferences/i,
+            prioritization: /priorit|task|time management|planning|attention|transition/i,
+            feedback: /feedback/i,
+            professional: /professional|behavior|workplace|self-advocacy|sensory/i,
+            leadership: /leadership/i
+        };
+        return keywords[focus]?.test(`${resource.title} ${resource.description || ''}`) || false;
+    }
+
+    function updateLearningDashboard(resources) {
+        const state = readLearningState();
+        const completedIds = new Set(state.completed.map(item => String(item.id)));
+        const completedThisWeek = state.completed.filter(item => item.completedAt >= getWeekStart()).length;
+        const nextResource = resources
+            .filter(resource => !completedIds.has(String(resource.id)))
+            .sort((first, second) => Number(matchesLearningFocus(second, state.focus)) - Number(matchesLearningFocus(first, state.focus)))[0];
+        const progress = JSON.parse(window.neuroAdaptStorage.getItem('neuroAdaptProgress') || '{}');
+
+        const employabilityEl = document.getElementById('overallEmployabilityValue');
+        const modulesEl = document.getElementById('modulesCompletedValue');
+        const paceEl = document.getElementById('learningPaceValue');
+        const growthEl = document.getElementById('recentGrowthValue');
+        if (employabilityEl) employabilityEl.textContent = progress.employability ? `${progress.employability}%` : '--';
+        if (modulesEl) modulesEl.textContent = `${completedIds.size} / ${resources.length}`;
+        if (paceEl) paceEl.textContent = `${completedThisWeek} / ${state.weeklyGoal}`;
+        if (growthEl) growthEl.textContent = `+${completedThisWeek} this week`;
+
+        const nextTitle = document.getElementById('planNextTitle');
+        const nextCopy = document.getElementById('planNextCopy');
+        const weeklyProgress = document.getElementById('weeklyGoalProgress');
+        const weeklyLabel = document.getElementById('weeklyGoalLabel');
+        if (nextTitle) nextTitle.textContent = nextResource ? nextResource.title : 'All modules complete';
+        if (nextCopy) {
+            nextCopy.textContent = nextResource
+                ? `Focus area: ${state.focus === 'all' ? 'your choice' : state.focus}. Suggested study block: ${state.sessionMinutes} minutes.`
+                : 'You have completed every module in this learning path.';
+        }
+        if (weeklyLabel) weeklyLabel.textContent = `${completedThisWeek} of ${state.weeklyGoal} modules this week`;
+        if (weeklyProgress) weeklyProgress.style.width = `${Math.min(100, (completedThisWeek / state.weeklyGoal) * 100)}%`;
+        return { state, completedIds };
+    }
+
+    const learningLessons = {
+        1: [
+            { title: 'Start with the purpose', copy: 'Before writing, decide what the reader needs to know or do. Put that purpose near the beginning.', example: 'Purpose: ask your teammate to review the draft by Thursday.', practice: 'Write one sentence that states the main reason for an email you need to send.' },
+            { title: 'Make the message easy to scan', copy: 'Use a subject that names the topic. Keep each paragraph focused on one idea. Put a request and its due date on their own line.', example: 'Subject: Review needed by Thursday\nCould you review the attached draft by Thursday afternoon?', practice: 'Take a long message and split it into a subject, one key point, and one clear request.' },
+            { title: 'Close with the next step', copy: 'Check names, dates, and attachments. Say what happens next, then use a polite closing. A short proofread can prevent confusion.', example: 'I will combine the comments on Friday. Thank you, Maya', practice: 'Before sending a practice email, check: purpose, request, date, and next step.' }
+        ],
+        2: [
+            { title: 'Turn tasks into actions', copy: 'Write each task as a small action that starts with a verb. If a task feels too large, describe the first visible step.', example: 'Instead of “quarterly report,” write “open last quarter’s report and copy the current figures.”', practice: 'Choose one task you have been putting off and write its first five-minute action.' },
+            { title: 'Choose what matters next', copy: 'Compare urgency, impact, and dependencies. A task needed by someone else may need attention before a task that only affects your own schedule.', example: 'Send the figures your teammate needs today, then polish the optional chart.', practice: 'Pick two tasks. Which has the earlier deadline or blocks someone else?' },
+            { title: 'Work in a short block', copy: 'Choose one action and work on it for a manageable period. When the block ends, note what changed and decide the next action.', example: 'Work for 15 minutes on the outline. Stop, save it, and write “add two examples” as the next step.', practice: 'Set one short work block and decide what “done for this block” means.' }
+        ],
+        3: [
+            { title: 'Listen for the specific point', copy: 'When you receive feedback, pause and identify the behavior or outcome being discussed. You do not need to respond immediately.', example: '“The report was helpful. Add the source beside each chart next time.”', practice: 'Restate a piece of feedback in neutral words, without judging yourself.' },
+            { title: 'Ask a useful question', copy: 'If feedback is unclear, ask for one example or the expected standard. This turns a broad comment into something you can act on.', example: '“Could you show me one chart that needs a source note?”', practice: 'Write one calm question that would help clarify feedback you have received.' },
+            { title: 'Choose one next action', copy: 'Pick a specific change, try it, and check whether it helped. You can follow up after you have had a chance to practice.', example: 'Add a source line under each chart in the next report, then ask for a quick review.', practice: 'Turn one piece of feedback into an action you can complete this week.' }
+        ],
+        4: [
+            { title: 'Make expectations visible', copy: 'Professional habits are easier when expectations are clear. Confirm the goal, owner, and deadline when starting shared work.', example: '“I will prepare the outline by Tuesday. You will add the data by Thursday.”', practice: 'For a shared task, write down who owns the next step and when it is due.' },
+            { title: 'Communicate changes early', copy: 'If timing or priorities change, share the update as soon as you can. Include what changed and what support or decision is needed.', example: '“The review is taking longer than expected. I can send the first section today and the rest tomorrow.”', practice: 'Draft a short update for a task that may miss its original deadline.' },
+            { title: 'Repair misunderstandings', copy: 'If a misunderstanding happens, describe the issue without blame, confirm what each person needs, and agree on a next step.', example: '“I think we used different versions. Let us confirm the final file and review time.”', practice: 'Write one sentence that resets a conversation toward a shared goal.' }
+        ],
+        5: [
+            { title: 'Think about your audience', copy: 'Start with what the other person needs to understand or decide. Include only the context that helps them take the next step.', example: '“Please choose option A or B by Monday so we can schedule the launch.”', practice: 'Name the audience and the one action you want them to take.' },
+            { title: 'Use one idea at a time', copy: 'Short sentences and focused paragraphs make messages easier to follow. Explain unfamiliar terms before using abbreviations.', example: 'First explain the change. Then state who it affects. End with the action and date.', practice: 'Break a multi-part explanation into three short points.' },
+            { title: 'Check understanding', copy: 'Choose a channel that fits the message. For complex work, summarize decisions in writing and invite questions about anything unclear.', example: '“To confirm, we agreed to test the new form with five users this week.”', practice: 'Write a one-sentence summary of a decision and its next step.' }
+        ],
+        6: [
+            { title: 'Set a shared outcome', copy: 'Leadership starts with a clear goal. Explain why it matters and what a useful result looks like.', example: '“By Friday, we need a tested sign-up flow that works on mobile.”', practice: 'Describe a team goal and how you would recognize that it is complete.' },
+            { title: 'Match support to the task', copy: 'Agree on owners, strengths, and check-in points. Give people room to choose their approach while keeping the outcome clear.', example: '“You own the test plan. I can help review it Wednesday if that would be useful.”', practice: 'For a shared task, identify an owner and one helpful check-in.' },
+            { title: 'Remove blockers and learn', copy: 'Ask what is getting in the way. Help resolve the blocker, then review what worked so the team can improve next time.', example: '“The test account is unavailable. I will arrange access today so testing can continue.”', practice: 'Name one likely blocker and a practical way to address it.' }
+        ],
+        7: [
+            { title: 'Notice your work patterns', copy: 'Pay attention to when different tasks feel easier or harder. Treat this as information about your work setup, not a measure of your ability.', example: 'You may notice that planning feels easier earlier in the day, while routine tasks work better later.', practice: 'Choose one task and note when and where it feels easiest to begin.' },
+            { title: 'Build a flexible work block', copy: 'Pick one clear outcome, define the first small action, and choose a time block that feels manageable. Add a reminder or break if it helps.', example: '“For 15 minutes, I will draft three headings. Then I will stand up and review what is next.”', practice: 'Plan one work block with an outcome, first action, and stopping point.' },
+            { title: 'Review and adjust', copy: 'At the end of a block, notice what helped and what got in the way. Change one part of the plan next time instead of expecting one routine to work every day.', example: 'If interruptions broke your focus, try a quieter time or a short status message before the next block.', practice: 'Name one adjustment you could test in your next work session.' }
+        ],
+        8: [
+            { title: 'Describe the work barrier', copy: 'Start with a specific task or situation that is difficult to manage. Focus on the work impact and the support that could help.', example: '“I miss details when meeting actions are only spoken. A written action list would help me follow through.”', practice: 'Describe one work situation and the practical effect it has on your task.' },
+            { title: 'Make a clear request', copy: 'Ask for one concrete change or tool. You can offer a short trial so you and your team can see whether it helps.', example: '“Could we try sending the agenda before our weekly meeting for the next month?”', practice: 'Turn a general need into one specific request you feel comfortable making.' },
+            { title: 'Agree on a follow-up', copy: 'Confirm what will happen next, who will do it, and when you will review the arrangement. Keep the conversation focused on finding a workable approach.', example: '“I will try the written agenda. Let us check in after two meetings to see if it is useful.”', practice: 'Write a short follow-up plan with a next step and review date.' }
+        ],
+        9: [
+            { title: 'Make expectations explicit', copy: 'Teams work more smoothly when tasks have a clear owner, outcome, and due date. Write down decisions that people may need to revisit.', example: '“Jordan drafts the outline by Tuesday. Sam reviews it by Thursday.”', practice: 'Rewrite a vague team request with an owner, action, and due date.' },
+            { title: 'Choose a useful channel', copy: 'Match the channel to the purpose. A quick chat can resolve a small question; a written note can preserve decisions and detailed instructions.', example: 'Use a short call to discuss options, then send a written summary of the decision.', practice: 'Choose a channel for a task you have and say why it fits.' },
+            { title: 'Check shared understanding', copy: 'Invite questions and summarize the next step. Do not assume that silence means everyone has the same information or plan.', example: '“I will send the draft today. Please reply if the deadline or owner should be different.”', practice: 'Write a check-in question that makes it easy for a teammate to correct a misunderstanding.' }
+        ],
+        10: [
+            { title: 'Notice the environment', copy: 'Identify sounds, lighting, interruptions, or other conditions that affect a particular task. Needs can vary by person, place, and activity.', example: 'You may find background conversation distracting during writing but useful during a routine task.', practice: 'Name one environmental condition that changes how a task feels for you.' },
+            { title: 'Try one practical adjustment', copy: 'If it is available and appropriate, test one small change at a time. Examples include moving to a quieter space, using written instructions, or reducing interruptions.', example: 'Try a 20-minute quiet block for writing, then compare it with your usual setup.', practice: 'Choose one adjustment that is realistic in your current work setting.' },
+            { title: 'Keep what works', copy: 'Notice whether the change helped you complete the task or feel more comfortable. Keep, adapt, or stop the experiment based on your experience.', example: 'If the quiet space helps with reports but not calls, use it only for report-writing blocks.', practice: 'Decide what you will observe to tell whether your adjustment is useful.' }
+        ],
+        11: [
+            { title: 'Leave yourself a return point', copy: 'Before switching tasks, write down what is finished and the next action. This makes it easier to resume without holding every detail in memory.', example: '“Draft saved. Next: add the totals in the final column.”', practice: 'Write a one-line return point for a task you are working on.' },
+            { title: 'Use a transition cue', copy: 'A consistent cue can help mark a change. Save your work, check the next task, and use a reminder or brief reset before starting.', example: 'When a calendar alert sounds, save the current file, note the next step, then open the meeting notes.', practice: 'Choose a simple cue you could use when moving between two tasks.' },
+            { title: 'Restart after an interruption', copy: 'When you return, read your return point and choose only the next action. You do not need to reconstruct the whole task before beginning.', example: 'Read “add the totals,” open the spreadsheet, and enter the first total.', practice: 'Name one interruption-prone task and create a restart note for it.' }
+        ],
+        12: [
+            { title: 'Prepare a clear purpose', copy: 'Ask for the meeting goal, agenda, and any material you need to review. Knowing the purpose can make it easier to decide what to prepare.', example: '“Could you share the agenda and the decision we need to make before the meeting?”', practice: 'Write one question that would help you prepare for an upcoming meeting.' },
+            { title: 'Choose ways to participate', copy: 'Participation can include speaking, using chat, sharing notes, or asking for a moment to think. Agree on options that fit the meeting and the people involved.', example: '“I will add my questions in the chat while I review the proposal.”', practice: 'Choose one participation option you could use in a meeting.' },
+            { title: 'Confirm decisions afterward', copy: 'A short written summary can help everyone remember decisions, owners, and dates. Invite corrections if anything is missing.', example: '“Decision: use version B. Lee will update the draft by Friday.”', practice: 'Draft a two-line summary with one decision and its next action.' }
+        ],
+        13: [
+            { title: 'Identify what helps you contribute', copy: 'Think about the information, timing, and environment that make a task easier to do well. Share only what is relevant to the work conversation.', example: 'You may work best with written priorities and a short check-in after a project begins.', practice: 'List one work condition that helps you do a task successfully.' },
+            { title: 'Describe a useful preference', copy: 'Use a specific, practical statement. You can describe what helps without sharing personal or medical details.', example: '“I follow detailed requests best when I can refer to them in writing.”', practice: 'Write one sentence describing a work preference and the task it supports.' },
+            { title: 'Check whether it is working', copy: 'After trying a new working agreement, ask whether it helped both the task and the team. Adjust it together if the situation changes.', example: '“The written priorities helped this week. Could we keep using them for project handoffs?”', practice: 'Choose a time to review a work preference you have shared.' }
+        ],
+        14: [
+            { title: 'Notice when you need a pause', copy: 'Pay attention to signs that continuing in the same way is not helping, such as losing your place or rereading without taking anything in. A pause is a planning choice, not a failure.', example: 'You notice you have read the same paragraph several times and decide to step away briefly.', practice: 'Name one sign that tells you a short pause may help.' },
+            { title: 'Pick a small reset', copy: 'Choose a brief action that suits your setting, such as getting water, stretching, or moving to a quieter spot. Keep the next step small and clear.', example: 'Take a two-minute break, then return to write the first sentence of the update.', practice: 'Choose one reset action and a manageable next task.' },
+            { title: 'Return without rushing', copy: 'Use your next action or notes to restart. If the task still feels difficult, adjust the plan or ask about priorities rather than forcing a longer work session.', example: '“I have ten minutes now. I will complete the outline and schedule the details for later.”', practice: 'Write a realistic next step for returning to a task after a pause.' }
+        ]
+    };
+
     async function fetchLearning() {
         try {
             const res = await fetch('/api/learning');
@@ -196,58 +619,183 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await res.json();
             const list = document.querySelector('.module-list');
             if (list) {
-                // Clear existing placeholder items except the first few
-                const existingItems = list.querySelectorAll('.module-item');
-                if (existingItems.length > 0) {
-                    // Keep only the first 3 as templates, then update them
-                    const itemsToUpdate = Math.min(3, existingItems.length);
-                    const itemsToRemove = Math.max(0, existingItems.length - itemsToUpdate);
-                    
-                    for (let i = 0; i < itemsToRemove; i++) {
-                        existingItems[itemsToUpdate + i].remove();
-                    }
-                    
-                    // Update the first few items with actual data
-                    for (let i = 0; i < Math.min(itemsToUpdate, data.resources.length); i++) {
-                        const r = data.resources[i];
-                        const item = existingItems[i];
-                        const icon = item.querySelector('.module-icon i') || document.createElement('i');
-                        icon.className = 'fas fa-book';
-                        item.innerHTML = `
-                            <div class="module-info">
-                                <div class="module-icon"><i class="fas fa-book"></i></div>
-                                <div class="module-details">
-                                    <h3>${r.title}</h3>
-                                    <p>${r.description || ''}</p>
-                                    ${r.platform ? `<span class="badge badge-adaptive"><i class="fas fa-globe"></i> ${r.platform}</span>` : ''}
-                                </div>
-                            </div>
-                            <a class="action-btn btn-start" href="${r.url || '#'}" target="_blank" rel="noopener noreferrer">Start Course</a>
-                        `;
-                    }
+                const resources = Array.isArray(data.resources) ? data.resources : [];
+                const focusSelect = document.getElementById('learningFocus');
+                const goalSelect = document.getElementById('weeklyGoal');
+                const sessionSelect = document.getElementById('sessionMinutes');
+                const lessonDialog = document.getElementById('lessonDialog');
+                const lessonPosition = document.getElementById('lessonPosition');
+                const lessonProgress = document.getElementById('lessonProgress');
+                const lessonTitle = document.getElementById('lessonTitle');
+                const lessonCopy = document.getElementById('lessonCopy');
+                const lessonExample = document.getElementById('lessonExample');
+                const lessonPractice = document.getElementById('lessonPractice');
+                const lessonPrevious = document.getElementById('lessonPrevious');
+                const lessonNext = document.getElementById('lessonNext');
+                const lessonReadAloud = document.getElementById('lessonReadAloud');
+                const lessonClose = document.getElementById('lessonClose');
+                let activeLesson = [];
+                let activeLessonIndex = 0;
+
+                function renderLessonStep() {
+                    const step = activeLesson[activeLessonIndex];
+                    if (!step) return;
+                    lessonPosition.textContent = `Step ${activeLessonIndex + 1} of ${activeLesson.length}`;
+                    lessonProgress.max = activeLesson.length;
+                    lessonProgress.value = activeLessonIndex + 1;
+                    lessonTitle.textContent = `${activeLessonResource.title}: ${step.title}`;
+                    lessonCopy.textContent = step.copy;
+                    lessonExample.textContent = step.example;
+                    lessonPractice.textContent = step.practice;
+                    lessonPrevious.disabled = activeLessonIndex === 0;
+                    lessonNext.textContent = activeLessonIndex === activeLesson.length - 1 ? 'Finish lesson' : 'Next';
+                    document.querySelector('.lesson-body').scrollTop = 0;
                 }
-                
-                // Add any additional resources
-                if (data.resources && data.resources.length) {
-                    data.resources.forEach((r, idx) => {
-                        if (idx >= 3) { // Only add extra items beyond the first 3
-                            const item = document.createElement('div');
-                            item.className = 'module-item';
-                            item.innerHTML = `
-                                <div class="module-info">
-                                    <div class="module-icon"><i class="fas fa-book"></i></div>
-                                    <div class="module-details">
-                                        <h3>${r.title}</h3>
-                                        <p>${r.description || ''}</p>
-                                        ${r.platform ? `<span class="badge badge-adaptive"><i class="fas fa-globe"></i> ${r.platform}</span>` : ''}
-                                    </div>
-                                </div>
-                                <a class="action-btn btn-start" href="${r.url || '#'}" target="_blank" rel="noopener noreferrer">Start Course</a>
-                            `;
-                            list.appendChild(item);
+
+                let activeLessonResource = null;
+                lessonPrevious.addEventListener('click', () => {
+                    if (activeLessonIndex > 0) {
+                        activeLessonIndex -= 1;
+                        renderLessonStep();
+                    }
+                });
+                lessonNext.addEventListener('click', () => {
+                    if (activeLessonIndex < activeLesson.length - 1) {
+                        activeLessonIndex += 1;
+                        renderLessonStep();
+                    } else {
+                        lessonDialog.close();
+                    }
+                });
+                lessonReadAloud.addEventListener('click', () => {
+                    if (!window.speechSynthesis) return;
+                    const step = activeLesson[activeLessonIndex];
+                    window.speechSynthesis.cancel();
+                    window.speechSynthesis.speak(new SpeechSynthesisUtterance(
+                        `${lessonTitle.textContent}. ${step.copy} Example. ${step.example} Try it. ${step.practice}`
+                    ));
+                });
+                lessonClose.addEventListener('click', () => lessonDialog.close());
+                lessonDialog.addEventListener('close', () => {
+                    if (window.speechSynthesis) window.speechSynthesis.cancel();
+                });
+
+                function renderModules() {
+                    const { state, completedIds } = updateLearningDashboard(resources);
+                    if (focusSelect) focusSelect.value = state.focus;
+                    if (goalSelect) goalSelect.value = String(state.weeklyGoal);
+                    if (sessionSelect) sessionSelect.value = String(state.sessionMinutes);
+                    const ordered = [...resources].sort((first, second) => {
+                        const firstDone = completedIds.has(String(first.id));
+                        const secondDone = completedIds.has(String(second.id));
+                        if (firstDone !== secondDone) return Number(firstDone) - Number(secondDone);
+                        return Number(matchesLearningFocus(second, state.focus)) - Number(matchesLearningFocus(first, state.focus));
+                    });
+                    const recommendedId = ordered.find(resource => !completedIds.has(String(resource.id)))?.id;
+                    list.replaceChildren();
+
+                    ordered.forEach(resource => {
+                        const completed = completedIds.has(String(resource.id));
+                        const item = document.createElement('article');
+                        item.className = `module-item${completed ? ' completed' : ''}`;
+                        const info = document.createElement('div');
+                        info.className = 'module-info';
+                        const icon = document.createElement('div');
+                        icon.className = 'module-icon';
+                        icon.innerHTML = '<i class="fas fa-book" aria-hidden="true"></i>';
+                        const details = document.createElement('div');
+                        details.className = 'module-details';
+                        const title = document.createElement('h3');
+                        title.textContent = resource.title;
+                        const description = document.createElement('p');
+                        description.textContent = resource.description || '';
+                        details.append(title, description);
+                        if (resource.platform) {
+                            const badge = document.createElement('span');
+                            badge.className = 'badge badge-adaptive';
+                            badge.textContent = resource.platform;
+                            details.appendChild(badge);
                         }
+                        if (resource.duration) {
+                            const duration = document.createElement('span');
+                            duration.className = 'module-duration';
+                            duration.textContent = resource.duration;
+                            details.appendChild(duration);
+                        }
+                        if (resource.id === recommendedId) {
+                            const badge = document.createElement('span');
+                            badge.className = 'badge badge-recommended';
+                            badge.textContent = 'Recommended next';
+                            details.appendChild(badge);
+                        }
+                        if (completed) {
+                            const badge = document.createElement('span');
+                            badge.className = 'badge badge-completed';
+                            badge.textContent = 'Completed';
+                            details.appendChild(badge);
+                        }
+                        info.append(icon, details);
+
+                        const actions = document.createElement('div');
+                        actions.className = 'module-actions';
+                        if (resource.url) {
+                            const start = document.createElement('a');
+                            start.className = 'action-btn btn-start';
+                            start.href = resource.url;
+                            start.target = '_blank';
+                            start.rel = 'noopener noreferrer';
+                            start.textContent = 'Start course';
+                            actions.appendChild(start);
+                        }
+                        const readLesson = document.createElement('button');
+                        readLesson.className = 'action-btn';
+                        readLesson.type = 'button';
+                        readLesson.textContent = 'Read lesson';
+                        readLesson.setAttribute('aria-label', `Read lesson: ${resource.title}`);
+                        readLesson.addEventListener('click', () => {
+                            activeLessonResource = resource;
+                            activeLesson = learningLessons[resource.id] || [{
+                                title: 'Key idea',
+                                copy: resource.description || 'Review the course topic and choose one idea to practice.',
+                                example: 'Connect the idea to a situation you may encounter at work.',
+                                practice: 'Write one small action you can try this week.'
+                            }];
+                            activeLessonIndex = 0;
+                            renderLessonStep();
+                            lessonDialog.showModal();
+                            lessonNext.focus();
+                        });
+                        const complete = document.createElement('button');
+                        complete.className = 'action-btn btn-complete';
+                        complete.type = 'button';
+                        complete.textContent = completed ? 'Undo' : 'Mark complete';
+                        complete.addEventListener('click', () => {
+                            const latest = readLearningState();
+                            const existingIndex = latest.completed.findIndex(entry => String(entry.id) === String(resource.id));
+                            if (existingIndex >= 0) latest.completed.splice(existingIndex, 1);
+                            else latest.completed.push({ id: resource.id, completedAt: Date.now() });
+                            saveLearningState(latest);
+                            renderModules();
+                        });
+                        actions.prepend(readLesson);
+                        actions.appendChild(complete);
+                        item.append(info, actions);
+                        list.appendChild(item);
                     });
                 }
+
+                const preferences = document.getElementById('learningPreferences');
+                if (preferences) {
+                    preferences.addEventListener('change', event => {
+                        const state = readLearningState();
+                        if (event.target === focusSelect) state.focus = focusSelect.value;
+                        if (event.target === goalSelect) state.weeklyGoal = Number(goalSelect.value);
+                        if (event.target === sessionSelect) state.sessionMinutes = Number(sessionSelect.value);
+                        saveLearningState(state);
+                        renderModules();
+                    });
+                }
+                renderModules();
             }
         } catch (err) {
             console.error('fetchLearning error', err);
@@ -281,40 +829,12 @@ document.addEventListener('DOMContentLoaded', () => {
     window.recordAnswer = function (questionNumber, choice) {
         profilingAnswers[`q${questionNumber}`] = choice;
         // persist locally in case of navigation
-        localStorage.setItem('neuroProfileAnswers', JSON.stringify(profilingAnswers));
+        window.neuroAdaptStorage.setItem('neuroProfileAnswers', JSON.stringify(profilingAnswers));
     };
-
-    async function submitProfileData(payload) {
-        try {
-            await fetch('/api/submit', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-        } catch (err) {
-            console.error('submitProfileData error', err);
-        }
-    }
-
-    // Watch for profile completion and submit answers payload
-    const completionNode = document.getElementById('completion');
-    if (completionNode) {
-        const mo = new MutationObserver(() => {
-            if (completionNode.classList.contains('active')) {
-                // load any saved answers
-                const saved = JSON.parse(localStorage.getItem('neuroProfileAnswers') || '{}');
-                const payload = { event: 'profile_complete', timestamp: Date.now(), answers: Object.keys(saved).length ? saved : profilingAnswers };
-                submitProfileData(payload);
-                mo.disconnect();
-            }
-        });
-        mo.observe(completionNode, { attributes: true });
-    }
 
     // Run appropriate fetches depending on page
     fetchProfile();
     fetchLearning();
-    fetchInterviewQuestions();
 
     // ---- Interview Chat Handler ----
     let interviewConversationId = null;
@@ -349,6 +869,48 @@ document.addEventListener('DOMContentLoaded', () => {
             'How do you build trust with a customer who is frustrated?',
             'What metrics matter most in customer success?',
             'How do you balance customer needs with company goals?'
+        ],
+        teacher: [
+            'How would you explain a difficult idea in more than one way?',
+            'How do you plan a lesson with different learning needs in mind?',
+            'Tell me about a time you helped someone feel included in a group.',
+            'How do you check whether learners understood a lesson?'
+        ],
+        tutor: [
+            'How do you find out what approach helps a learner understand a topic?',
+            'What would you do if a learner became frustrated with a problem?',
+            'How do you help a learner notice their own progress?',
+            'How do you adapt a session when the original plan is not working?'
+        ],
+        librarian: [
+            'How would you help someone find information when they are unsure where to start?',
+            'Tell me about a time you organized information or materials.',
+            'How would you make a library activity welcoming to different visitors?',
+            'How do you handle several requests while keeping track of each one?'
+        ],
+        'admin-coordinator': [
+            'How do you keep track of several deadlines and requests?',
+            'Tell me about a process you made clearer or easier to follow.',
+            'How do you make sure important details are not missed?',
+            'What would you do if two people needed your help at the same time?'
+        ],
+        'writer-editor': [
+            'How do you make complex information clear for a specific audience?',
+            'Tell me about how you use feedback when revising a piece of writing.',
+            'How do you organize a writing project with multiple parts?',
+            'What steps help you check accuracy and consistency?'
+        ],
+        'research-assistant': [
+            'How do you keep research notes organized and traceable?',
+            'Tell me about a time you noticed an inconsistency in information or data.',
+            'How would you explain a research finding to someone new to the topic?',
+            'How do you plan careful work that has several stages?'
+        ],
+        'qa-tester': [
+            'How do you describe a software issue so another person can reproduce it?',
+            'How do you decide which parts of a change to test first?',
+            'Tell me about a time you noticed a small detail that mattered.',
+            'How do you keep test results clear and useful for the team?'
         ]
     };
     
@@ -360,6 +922,154 @@ document.addEventListener('DOMContentLoaded', () => {
     const startTimerBtn = document.getElementById('startTimerBtn');
     const resetTimerBtn = document.getElementById('resetTimerBtn');
     const historyList = document.getElementById('historyList');
+    const micBtn = document.getElementById('micBtn');
+    const cameraBtn = document.getElementById('cameraBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const endBtn = document.getElementById('endBtn');
+    const userVideo = document.getElementById('userVideo');
+    const statusIndicator = document.getElementById('statusIndicator');
+    const interviewStatus = document.getElementById('interviewStatus');
+    const interviewAvatar = document.querySelector('.ai-avatar');
+    const voiceBtn = document.getElementById('voiceBtn');
+    const replayVoiceBtn = document.getElementById('replayVoiceBtn');
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const speechRecognition = SpeechRecognition ? new SpeechRecognition() : null;
+    let voiceEnabled = true;
+    let isListening = false;
+    let interviewPaused = false;
+    let interviewEnded = false;
+    let isSubmittingInterviewMessage = false;
+    let speechRecognitionFailed = false;
+    let recognizedFinalTranscript = '';
+    let latestAIText = '';
+
+    function setInterviewStatus(message) {
+        if (interviewStatus) interviewStatus.textContent = message;
+    }
+
+    function updateMicButton() {
+        if (!micBtn) return;
+        micBtn.classList.toggle('active', isListening);
+        micBtn.title = isListening ? 'Stop listening' : 'Start speaking';
+        micBtn.setAttribute('aria-label', micBtn.title);
+        micBtn.dataset.state = isListening ? 'on' : 'off';
+        if (statusIndicator) statusIndicator.classList.toggle('active', isListening || cameraEnabled);
+        if (interviewAvatar) interviewAvatar.classList.toggle('listening', isListening);
+    }
+
+    function speakInterviewText(text) {
+        latestAIText = text;
+        if (!voiceEnabled || interviewPaused) return;
+        if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') {
+            setInterviewStatus('AI voice is not supported in this browser. You can continue with the transcript.');
+            return;
+        }
+
+        try {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.onstart = () => {
+                if (interviewAvatar) interviewAvatar.classList.add('speaking');
+                setInterviewStatus('AI is speaking.');
+            };
+            utterance.onend = () => {
+                if (interviewAvatar) interviewAvatar.classList.remove('speaking');
+                setInterviewStatus(isListening ? 'Listening to your answer.' : 'Your turn. Select the microphone to answer aloud, or type below.');
+            };
+            utterance.onerror = (event) => {
+                if (interviewAvatar) interviewAvatar.classList.remove('speaking');
+                const message = event.error === 'not-allowed'
+                    ? 'Allow audio playback in your browser, then select Replay AI prompt.'
+                    : 'AI voice could not play. Select Replay AI prompt to try again, or continue with the transcript.';
+                setInterviewStatus(message);
+            };
+            window.speechSynthesis.resume();
+            window.speechSynthesis.speak(utterance);
+        } catch (error) {
+            console.error('Interview speech error:', error);
+            if (interviewAvatar) interviewAvatar.classList.remove('speaking');
+            setInterviewStatus('AI voice could not play. Select Replay AI prompt to try again, or continue with the transcript.');
+        }
+    }
+
+    if (speechRecognition) {
+        speechRecognition.lang = 'en-US';
+        speechRecognition.interimResults = true;
+        speechRecognition.continuous = false;
+        speechRecognition.onstart = () => {
+            recognizedFinalTranscript = '';
+            speechRecognitionFailed = false;
+            setInterviewStatus('Listening to your answer.');
+        };
+        speechRecognition.onresult = (event) => {
+            let finalTranscript = '';
+            let interimTranscript = '';
+            for (let index = 0; index < event.results.length; index += 1) {
+                const transcript = event.results[index][0].transcript;
+                if (event.results[index].isFinal) finalTranscript += `${transcript} `;
+                else interimTranscript += transcript;
+            }
+            recognizedFinalTranscript = finalTranscript.trim();
+            if (interviewInput) {
+                interviewInput.value = `${recognizedFinalTranscript} ${interimTranscript}`.trim();
+            }
+        };
+        speechRecognition.onerror = (event) => {
+            speechRecognitionFailed = true;
+            const message = event.error === 'not-allowed'
+                ? 'Microphone access was denied. Allow microphone access or type your answer.'
+                : 'Speech recognition stopped. You can try again or type your answer.';
+            setInterviewStatus(message);
+        };
+        speechRecognition.onend = () => {
+            isListening = false;
+            updateMicButton();
+            if (interviewPaused || interviewEnded || isSubmittingInterviewMessage) return;
+            if (recognizedFinalTranscript) {
+                if (interviewInput) interviewInput.value = recognizedFinalTranscript;
+                sendInterviewMessage();
+            } else if (!speechRecognitionFailed) {
+                setInterviewStatus('I did not catch a complete reply. Try speaking again or type your answer.');
+            }
+        };
+    }
+
+    if (voiceBtn) {
+        voiceBtn.addEventListener('click', () => {
+            voiceEnabled = !voiceEnabled;
+            voiceBtn.classList.toggle('active', voiceEnabled);
+            voiceBtn.setAttribute('aria-pressed', String(voiceEnabled));
+            voiceBtn.title = voiceEnabled ? 'Mute AI voice' : 'Enable AI voice';
+            voiceBtn.setAttribute('aria-label', voiceBtn.title);
+            voiceBtn.innerHTML = `<i class="fas fa-volume-${voiceEnabled ? 'high' : 'xmark'}"></i>`;
+            if (!voiceEnabled && window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+                if (interviewAvatar) interviewAvatar.classList.remove('speaking');
+                setInterviewStatus('AI voice is off. You can continue with the transcript.');
+            } else {
+                if (latestAIText) {
+                    speakInterviewText(latestAIText);
+                } else {
+                    setInterviewStatus('AI voice is on.');
+                }
+            }
+        });
+    }
+
+    if (replayVoiceBtn) {
+        replayVoiceBtn.addEventListener('click', () => {
+            if (!latestAIText) {
+                setInterviewStatus('There is no AI prompt to replay yet.');
+                return;
+            }
+            if (!voiceEnabled) {
+                setInterviewStatus('Turn on AI voice before replaying the prompt.');
+                return;
+            }
+            speakInterviewText(latestAIText);
+        });
+    }
 
     function formatTime(totalSeconds) {
         const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
@@ -391,6 +1101,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     timeoutMsg.textContent = 'Time is up. Please summarize your main points and focus on clarity.';
                     chatMessages.appendChild(timeoutMsg);
                     chatMessages.scrollTop = chatMessages.scrollHeight;
+                    speakInterviewText(timeoutMsg.textContent);
                 }
                 return;
             }
@@ -401,7 +1112,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function getSavedHistory() {
         try {
-            return JSON.parse(localStorage.getItem('neuroAdaptInterviewHistory') || '[]');
+            return JSON.parse(window.neuroAdaptStorage.getItem('neuroAdaptInterviewHistory') || '[]');
         } catch {
             return [];
         }
@@ -453,7 +1164,7 @@ document.addEventListener('DOMContentLoaded', () => {
             roleLabel: currentSession.roleLabel,
             messages: currentSession.messages
         });
-        localStorage.setItem('neuroAdaptInterviewHistory', JSON.stringify(history.slice(0, 5)));
+        window.neuroAdaptStorage.setItem('neuroAdaptInterviewHistory', JSON.stringify(history.slice(0, 5)));
         renderHistory();
     }
 
@@ -463,7 +1174,14 @@ document.addEventListener('DOMContentLoaded', () => {
             'product-manager': 'Product Manager',
             'data-analyst': 'Data Analyst',
             'ux-designer': 'UX Designer',
-            'customer-success': 'Customer Success'
+            'customer-success': 'Customer Success',
+            teacher: 'Teacher / Educator',
+            tutor: 'Tutor / Learning Support',
+            librarian: 'Library Assistant',
+            'admin-coordinator': 'Administrative Coordinator',
+            'writer-editor': 'Writer / Editor',
+            'research-assistant': 'Research Assistant',
+            'qa-tester': 'Quality Assurance Tester'
         };
 
         if (!chatMessages) return;
@@ -479,12 +1197,20 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         chatMessages.innerHTML = '';
+        interviewPaused = false;
+        interviewEnded = false;
+        if (pauseBtn) {
+            pauseBtn.classList.remove('active');
+            pauseBtn.style.opacity = '1';
+        }
         const intro = document.createElement('div');
         intro.className = 'msg ai';
         intro.textContent = `Hello! We are practicing as a ${roleMap[role] || 'professional'} candidate. ${roleQuestions[role]?.[0] || 'Tell me about yourself.'}`;
         chatMessages.appendChild(intro);
         currentSession.messages.push({ role: 'assistant', content: intro.textContent });
         chatMessages.scrollTop = chatMessages.scrollHeight;
+        setInterviewStatus('AI voice is on. Select the microphone to answer aloud.');
+        speakInterviewText(intro.textContent);
         interviewConversationId = null;
         resetTimer();
     }
@@ -557,38 +1283,51 @@ document.addEventListener('DOMContentLoaded', () => {
             return { score, summary, strengths: strengths.slice(0, 3) };
         }
 
+        function addLocalFollowUp(answerText, feedback) {
+            const answerExcerpt = answerText.length > 140 ? `${answerText.slice(0, 137).trim()}...` : answerText;
+            const hasExample = /(for example|when|during|while|I worked|I handled|I led|I improved)/i.test(answerText);
+            const hasOutcome = /(result|impact|improved|increased|reduced|delivered|success|outcome|benefit)/i.test(answerText);
+            const role = roleSelect?.value || 'software-engineer';
+            let question = 'What did you learn from that experience, and how would you apply it in this role?';
+            if (!hasExample) {
+                question = 'Could you describe one specific situation related to that and the steps you personally took?';
+            } else if (!hasOutcome) {
+                question = 'In that example, what changed because of your actions, and how did you know they made a difference?';
+            } else if (role === 'software-engineer') {
+                question = 'For the solution you described, what trade-offs did you consider, and what would you improve if you revisited it?';
+            }
+            const followUp = document.createElement('div');
+            followUp.className = 'msg ai';
+            followUp.textContent = `Thanks for sharing: “${answerExcerpt}.” ${feedback.summary} ${question}`;
+            chatMessages.appendChild(followUp);
+            if (currentSession) currentSession.messages.push({ role: 'assistant', content: followUp.textContent });
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            speakInterviewText(followUp.textContent);
+        }
+
         function updateProgressDashboard(score) {
-            const saved = JSON.parse(localStorage.getItem('neuroAdaptProgress') || '{}');
-            const current = {
-                employability: Math.max(50, Math.min(100, Math.round((saved.employability || 78) * 0.7 + score * 0.3))),
-                modules: saved.modules || 12,
-                learningPace: saved.learningPace || 'Steady',
-                growth: saved.growth || 5
-            };
-
+            const saved = JSON.parse(window.neuroAdaptStorage.getItem('neuroAdaptProgress') || '{}');
+            const interviewScores = [...(saved.interviewScores || []), score].slice(-10);
             const next = {
-                employability: current.employability,
-                modules: Math.min(20, current.modules + (score >= 70 ? 1 : 0)),
-                learningPace: score >= 75 ? 'Strong' : score >= 60 ? 'Steady' : 'Needs Focus',
-                growth: current.growth + (score >= 70 ? 2 : 1)
+                employability: Math.round(interviewScores.reduce((sum, value) => sum + value, 0) / interviewScores.length),
+                interviewScores
             };
 
-            localStorage.setItem('neuroAdaptProgress', JSON.stringify(next));
+            window.neuroAdaptStorage.setItem('neuroAdaptProgress', JSON.stringify(next));
 
             const employabilityEl = document.getElementById('overallEmployabilityValue');
-            const modulesEl = document.getElementById('modulesCompletedValue');
-            const paceEl = document.getElementById('learningPaceValue');
-            const growthEl = document.getElementById('recentGrowthValue');
-
             if (employabilityEl) employabilityEl.textContent = `${next.employability}%`;
-            if (modulesEl) modulesEl.textContent = `${next.modules} / 20`;
-            if (paceEl) paceEl.textContent = next.learningPace;
-            if (growthEl) growthEl.textContent = `+${next.growth}%`;
         }
 
         async function sendInterviewMessage() {
             const message = interviewInput.value.trim();
-            if (!message) return;
+            if (!message || interviewPaused || isSubmittingInterviewMessage) return;
+            isSubmittingInterviewMessage = true;
+
+            if (window.speechSynthesis) window.speechSynthesis.cancel();
+            if (interviewAvatar) interviewAvatar.classList.remove('speaking');
+            if (isListening && speechRecognition) speechRecognition.stop();
+            setInterviewStatus('Your reply was received. The AI is preparing a response.');
 
             // Add user message to chat
             const userMsg = document.createElement('div');
@@ -619,12 +1358,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
             try {
                 // Send to backend
+                const token = localStorage.getItem('token');
                 const response = await fetch('/api/interview/chat', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(token ? { Authorization: `Bearer ${token}` } : {})
+                    },
                     body: JSON.stringify({
                         message: message,
-                        conversationId: interviewConversationId
+                        conversationId: interviewConversationId,
+                        role: roleSelect?.value || 'general',
+                        openingPrompt: currentSession?.messages.filter(entry => entry.role === 'assistant').pop()?.content || ''
                     })
                 });
 
@@ -641,20 +1386,16 @@ document.addEventListener('DOMContentLoaded', () => {
                         currentSession.messages.push({ role: 'assistant', content: data.response });
                     }
                     chatMessages.scrollTop = chatMessages.scrollHeight;
+                    speakInterviewText(data.response);
                 } else {
-                    console.error('API Error:', data.error);
-                    const errorMsg = document.createElement('div');
-                    errorMsg.className = 'msg ai';
-                    errorMsg.textContent = 'Sorry, I encountered an error. Make sure your OpenAI API key is set. Use: SET OPENAI_API_KEY=your_key_here';
-                    chatMessages.appendChild(errorMsg);
+                    console.warn('Interview AI unavailable; using local prompt:', data.error);
+                    addLocalFollowUp(message, feedback);
                 }
             } catch (err) {
                 console.error('Interview chat error:', err);
-                const errorMsg = document.createElement('div');
-                errorMsg.className = 'msg ai';
-                errorMsg.textContent = 'Error: ' + err.message;
-                chatMessages.appendChild(errorMsg);
+                addLocalFollowUp(message, feedback);
             } finally {
+                isSubmittingInterviewMessage = false;
                 sendMessageBtn.disabled = false;
                 interviewInput.focus();
             }
@@ -672,59 +1413,39 @@ document.addEventListener('DOMContentLoaded', () => {
     let mediaStream = null;
     let audioContext = null;
     let analyser = null;
-    let micEnabled = false;
     let cameraEnabled = false;
 
-    const micBtn = document.getElementById('micBtn');
-    const cameraBtn = document.getElementById('cameraBtn');
-    const pauseBtn = document.getElementById('pauseBtn');
-    const endBtn = document.getElementById('endBtn');
-    const userVideo = document.getElementById('userVideo');
-    const statusIndicator = document.getElementById('statusIndicator');
-
     if (micBtn) {
-        micBtn.addEventListener('click', async () => {
+        micBtn.addEventListener('click', () => {
+            if (!speechRecognition) {
+                setInterviewStatus('Speech recognition is not available in this browser. Type your answer below.');
+                interviewInput?.focus();
+                return;
+            }
+            if (interviewPaused) {
+                setInterviewStatus('Resume the interview before speaking.');
+                return;
+            }
+            if (interviewEnded) {
+                setInterviewStatus('Choose a role to start a new interview before speaking.');
+                return;
+            }
+            if (isSubmittingInterviewMessage) {
+                setInterviewStatus('Please wait for the AI to finish responding before recording another answer.');
+                return;
+            }
+            if (isListening) {
+                speechRecognition.stop();
+                return;
+            }
+            if (window.speechSynthesis) window.speechSynthesis.cancel();
             try {
-                if (!micEnabled) {
-                    // Request microphone access
-                    if (!mediaStream) {
-                        mediaStream = await navigator.mediaDevices.getUserMedia({ 
-                            audio: true,
-                            video: false 
-                        });
-                    } else if (!mediaStream.getAudioTracks().length) {
-                        const audioTrack = await navigator.mediaDevices.getUserMedia({ audio: true });
-                        audioTrack.getTracks().forEach(track => mediaStream.addTrack(track));
-                    }
-
-                    // Enable audio tracks
-                    mediaStream.getAudioTracks().forEach(track => track.enabled = true);
-
-                    // Setup audio visualization
-                    if (!audioContext) {
-                        audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                        analyser = audioContext.createAnalyser();
-                        const source = audioContext.createMediaStreamSource(mediaStream);
-                        source.connect(analyser);
-                    }
-
-                    micEnabled = true;
-                    micBtn.classList.add('active');
-                    statusIndicator.classList.add('active');
-                } else {
-                    // Disable microphone
-                    if (mediaStream) {
-                        mediaStream.getAudioTracks().forEach(track => track.enabled = false);
-                    }
-                    micEnabled = false;
-                    micBtn.classList.remove('active');
-                    if (!cameraEnabled) {
-                        statusIndicator.classList.remove('active');
-                    }
-                }
+                speechRecognition.start();
+                isListening = true;
+                updateMicButton();
             } catch (err) {
-                console.error('Microphone error:', err);
-                alert('Could not access microphone. Please check permissions.');
+                console.error('Speech recognition error:', err);
+                setInterviewStatus('Could not start speech recognition. Check microphone permission or type your answer.');
             }
         });
     }
@@ -762,7 +1483,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     userVideo.style.display = 'none';
                     cameraEnabled = false;
                     cameraBtn.classList.remove('active');
-                    if (!micEnabled) {
+                    if (!isListening) {
                         statusIndicator.classList.remove('active');
                     }
                 }
@@ -775,17 +1496,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (pauseBtn) {
         pauseBtn.addEventListener('click', () => {
-            if (mediaStream) {
-                const isPaused = pauseBtn.classList.contains('active');
-                mediaStream.getTracks().forEach(track => track.enabled = isPaused);
-                pauseBtn.classList.toggle('active');
-                pauseBtn.style.opacity = isPaused ? '1' : '0.5';
+            interviewPaused = !interviewPaused;
+            mediaStream?.getTracks().forEach(track => track.enabled = !interviewPaused);
+            pauseBtn.classList.toggle('active', interviewPaused);
+            pauseBtn.style.opacity = interviewPaused ? '0.5' : '1';
+            if (interviewPaused) {
+                if (isListening && speechRecognition) speechRecognition.stop();
+                if (window.speechSynthesis) window.speechSynthesis.pause();
+                setInterviewStatus('Interview paused.');
+            } else {
+                if (window.speechSynthesis) window.speechSynthesis.resume();
+                setInterviewStatus('Interview resumed. Select the microphone to answer aloud.');
             }
         });
     }
 
     if (endBtn) {
         endBtn.addEventListener('click', () => {
+            interviewEnded = true;
+            if (isListening && speechRecognition) speechRecognition.stop();
+            if (window.speechSynthesis) window.speechSynthesis.cancel();
+            if (interviewAvatar) interviewAvatar.classList.remove('speaking', 'listening');
+            setInterviewStatus('Interview ended. Start a new session by choosing a role.');
             if (currentSession && currentSession.messages && currentSession.messages.length) {
                 saveSessionToHistory();
             }
@@ -799,7 +1531,6 @@ document.addEventListener('DOMContentLoaded', () => {
             micBtn.classList.remove('active');
             cameraBtn.classList.remove('active');
             statusIndicator.classList.remove('active');
-            micEnabled = false;
             cameraEnabled = false;
             resetTimer();
             alert('Interview ended. Thank you for practicing!');
